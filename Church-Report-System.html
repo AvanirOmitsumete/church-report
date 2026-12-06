@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Monthly Cash Flow Report</title>
+<style>
+:root{--ink:#1f1d1a;--muted:#6f695f;--line:#e4dfd6;--bg:#f4f1ec;--card:#fff;--accent:#2f5d50;--accent-soft:#e7f0ec;--warn:#9a3b1c;--warn-bg:#fcefe9;--ok:#2f6b3a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:15px;margin-right:auto;display:flex;flex-direction:column;line-height:1.2}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.monthpick{display:flex;gap:6px;align-items:center}
+.monthpick select,.monthpick input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.monthpick input{width:80px}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;white-space:nowrap}
+.btn:hover{border-color:#c9c2b6}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:4px 9px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--warn)}
+.status{font-size:12px;color:var(--muted);min-width:60px}
+main{display:grid;grid-template-columns:minmax(380px,720px) 1fr;gap:18px;padding:18px;align-items:start}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tab{padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:600;color:var(--muted)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card h3 .count{font-weight:400;color:var(--muted);font-size:12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.field .hint{font-size:12px;color:var(--muted)}
+.field .hint button{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0}
+input.txt,textarea.txt,select.txt{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+input.txt:focus,textarea.txt:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:10px}
+.grid-in{display:grid;grid-template-columns:1fr 130px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.grid-exp{display:grid;grid-template-columns:122px 52px 84px 1.3fr 1fr 96px 26px;gap:6px;align-items:center;margin-bottom:6px}
+.grid-head{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.summary{display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-variant-numeric:tabular-nums}
+.summary .t{color:var(--muted)}
+.summary .v{text-align:right}
+.summary .strong{font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+.okmsg{background:var(--accent-soft);color:var(--ok);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+.qtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px -16px 12px;padding:0 10px}
+.qtab{border:0;background:none;padding:8px 10px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent}
+.qtab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.drop{border:2px dashed #cfc7ba;border-radius:10px;padding:18px;text-align:center;color:var(--muted);background:#faf8f5}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop img{max-width:100%;max-height:220px;margin-top:10px;border-radius:6px}
+.progress{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
+.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+.review{margin-top:12px}
+.grid-rev{display:grid;grid-template-columns:22px 116px 46px 72px 1.2fr 1fr 84px 74px;gap:6px;align-items:center;margin-bottom:5px}
+select.cat{font-weight:600}
+input.note{font-size:12px}
+select.cat-general{background:#eef3fb;border-color:#c5d4ec}
+select.cat-youth{background:#fdf3e4;border-color:#ecd5ab}
+select.day.bad{border-color:var(--warn);color:var(--warn)}
+.tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.muted{color:var(--muted);font-size:12px}
+.preview-wrap{position:sticky;top:70px;max-height:calc(100vh - 88px);overflow:auto;background:#e8e3da;border-radius:12px;padding:18px}
+.preview-head{position:sticky;top:-18px;z-index:2;background:#e8e3da;padding:8px 0;margin-top:-8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.pages{zoom:.7}
+@media (max-width:1100px){.preview-wrap{position:static;max-height:none}.pages{zoom:.45}}
+/* ---- report page replica (mirrors the Word layout) ---- */
+.page.active{outline:3px solid var(--accent);outline-offset:4px}
+.page[data-key]{cursor:pointer}
+.page{width:8.5in;height:11in;background:#fff;padding:.5in;margin:0 auto 22px;box-shadow:0 2px 10px rgba(0,0,0,.12);color:#000;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.pv-h{font-weight:700;font-size:14pt;line-height:1.18;margin-bottom:12pt}
+.pv-title{font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:12pt;margin-bottom:10pt}
+.pv-row{position:relative;height:1.15em;line-height:1.15;white-space:nowrap;box-sizing:content-box}
+.pv-row>span{position:absolute;top:0}
+.pv-bar{background:#000;color:#fff;font-size:14pt}
+.pv-bar small{font-size:8pt}
+.pv-cal{font-family:Calibri,Carlito,"Segoe UI",sans-serif}
+.pv-line{border-bottom:1px solid #000}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(30,25,20,.35)}
+.dlg-body{padding:18px 20px;max-height:70vh;overflow:auto}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:#faf8f5}
+.dlg-body h4{margin:16px 0 8px;font-size:13px}
+.grid-sig{display:grid;grid-template-columns:1fr 140px 30px;gap:6px;margin-bottom:6px}
+@media print{
+  @page{size:letter;margin:0}
+  body{background:#fff}
+  .topbar,.left,.preview-head{display:none!important}
+  main{display:block;padding:0}
+  .preview-wrap{position:static;max-height:none;overflow:visible;background:none;padding:0}
+  .pages{zoom:1}
+  .page{box-shadow:none;margin:0;page-break-after:always;outline:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span id="brandName">Church Report</span><small>Monthly Statement of Cash Flow</small></div>
+  <div class="monthpick">
+    <select id="selMonth" aria-label="Month"></select>
+    <input id="selYear" type="number" min="2000" max="2100" aria-label="Year">
+  </div>
+  <span class="status" id="status"></span>
+  <button class="btn primary" id="btnDocx">Download Word (.docx)</button>
+  <button class="btn" id="btnPrint">Print / PDF</button>
+  <button class="btn" id="btnSettings">Settings</button>
+  <button class="btn" id="btnBackup" title="Save all months to a backup file">Backup</button>
+  <button class="btn" id="btnRestore" title="Load a backup file">Restore</button>
+  <input type="file" id="fileRestore" accept=".json" hidden>
+</div>
+
+<main>
+  <div class="left">
+    <div class="tabs" id="secTabs"></div>
+    <div id="form"></div>
+
+    <div class="card" id="quick">
+      <div class="qtabs">
+        <button class="qtab on" data-q="scan">Scan photo</button>
+        <button class="qtab" data-q="paste">Paste text</button>
+        <button class="qtab" data-q="import">Import old Word report</button>
+      </div>
+
+      <div data-qp="scan">
+        <div class="drop" id="drop">
+          <div><strong>Drop a photo here</strong> or <label style="color:var(--accent);text-decoration:underline;cursor:pointer">choose an image<input type="file" id="fileImg" accept="image/*" hidden></label></div>
+          <div class="muted">A receipt, a list of expenses, or a page from the logbook. Clear printed text works best; check handwriting carefully.</div>
+          <div id="imgPrev"></div>
+        </div>
+        <div class="progress" id="ocrProg"><div></div></div>
+        <div class="muted" id="ocrMsg" style="margin-top:6px"></div>
+      </div>
+
+      <div data-qp="paste" hidden>
+        <textarea class="txt" id="pasteText" rows="6" placeholder="One item per line, for example:
+10/03 Community Cups 790
+10/07 Rental, Water, Elec. 5,000.00
+Certificate Ordination 139"></textarea>
+        <div class="row-actions"><button class="btn" id="btnParse">Read lines</button><span class="muted">Text copied from Excel, Notes or Messenger works.</span></div>
+      </div>
+
+      <div data-qp="import" hidden>
+        <p class="muted" style="margin-top:0">Choose one or more of your existing monthly .docx reports. Each one is read into its own month (tithes, expenses, opening balance), so past months and carry-over balances are filled in.</p>
+        <input type="file" id="fileDocx" accept=".docx" multiple>
+        <div id="importMsg"></div>
+      </div>
+
+      <div class="review" id="review"></div>
+    </div>
+  </div>
+
+  <div class="preview-wrap">
+    <div class="preview-head"><span><strong id="pvLabel" style="color:var(--ink)"></strong> · preview of the Word file</span><span id="pageCount"></span></div>
+    <div class="pages" id="pages"></div>
+  </div>
+</main>
+
+<datalist id="units"></datalist>
+<dialog id="dlgSettings">
+  <div class="dlg-body" id="settingsBody"></div>
+  <div class="dlg-foot"><button class="btn" id="setCancel">Cancel</button><button class="btn primary" id="setSave">Save settings</button></div>
+</dialog>
+
+<!-- ===================== CORE (no browser UI; also testable in Node) ===================== -->
+<script id="core">
+const MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+function parseNum(s){if(typeof s==='number')return round2(s);const t=String(s==null?'':s).replace(/[^\d.\-]/g,'');const n=parseFloat(t);return isNaN(n)?0:round2(n);}
+function fmt(n){return round2(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function sumBy(a){return round2((a||[]).reduce((t,x)=>t+(Number(x.amount)||0),0));}
+function calc(sec){const cashIn=sumBy(sec.cashIn),totalIn=round2((Number(sec.opening)||0)+cashIn),exp=sumBy(sec.expenses);return{cashIn,totalIn,exp,closing:round2(totalIn-exp)};}
+function endLabel(y,m){const d=new Date(y,m+1,0);return MONTHS[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
+const DEFAULT_UNITS=[['kilos','kl'],['grams','g'],['pieces','pcs'],['packs','pk'],['boxes','bx'],['gallons','gal'],['liters','L'],['sacks','sk'],['bottles','btl'],['sets','set'],['rolls','rl'],['meters','m'],['dozen','doz'],['trays','tr'],['bags','bg'],['cans','can'],['reams','rm']].map(([name,abbr])=>({name,abbr}));
+const UNIT_ALIASES={kilo:'kilos',kilos:'kilos',kg:'kilos',kgs:'kilos',kl:'kilos',kls:'kilos',gram:'grams',grams:'grams',pc:'pieces',pcs:'pieces',piece:'pieces',pieces:'pieces',pack:'packs',packs:'packs',pk:'packs',box:'boxes',boxes:'boxes',bx:'boxes',gallon:'gallons',gallons:'gallons',gal:'gallons',gals:'gallons',liter:'liters',liters:'liters',litre:'liters',litres:'liters',ltr:'liters',ltrs:'liters',sack:'sacks',sacks:'sacks',bottle:'bottles',bottles:'bottles',btl:'bottles',set:'sets',sets:'sets',roll:'rolls',rolls:'rolls',meter:'meters',meters:'meters',mtr:'meters',mtrs:'meters',dozen:'dozen',dozens:'dozen',doz:'dozen',tray:'trays',trays:'trays',bag:'bags',bags:'bags',can:'cans',cans:'cans',ream:'reams',reams:'reams'};
+function unitFull(u){const k=String(u||'').trim().toLowerCase().replace(/\.$/,'');return UNIT_ALIASES[k]||String(u||'').trim();}
+function unitAbbr(u,units){if(!u)return '';const full=unitFull(u).toLowerCase();const f=(units&&units.length?units:DEFAULT_UNITS).find(x=>String(x.name).trim().toLowerCase()===full);return f&&f.abbr?f.abbr:String(u).trim();}
+// on paper the unit is printed short (kilos -> kl)
+function qtyText(x,units){return [x.qty,unitAbbr(x.unit,units)].filter(v=>v!=null&&String(v).trim()!=='').join(' ');}
+// rough printed width in twips (1/1440 in) of text in Calibri at half-point size sz
+function noteText(x){const n=String(x.note||'').trim().replace(/^\((.*)\)$/,'$1').trim();return n?'('+n+')':'';}
+function textW(str,sz){let w=0;for(const ch of String(str||'')){
+  if('ilI.,:;|!\''.includes(ch))w+=55;else if('fjrt()-/[]'.includes(ch))w+=75;else if(ch===' ')w+=50;
+  else if(/[0-9]/.test(ch))w+=112;else if('mwMW'.includes(ch))w+=175;else if(/[A-Z]/.test(ch))w+=135;else w+=105;}
+  return Math.round(w*(sz||22)/22);}
+// Columns are worked out from every expense on every included page, so Main and Youth line up the same.
+function expenseLayout(rep,units){
+  const ex=[];(rep.sections||[]).forEach(s=>{if(s.include!==false)(s.expenses||[]).forEach(x=>{if(x.desc||x.amount)ex.push(x);});});
+  const mx=f=>ex.reduce((m,x)=>Math.max(m,f(x)),0);
+  const qW=mx(x=>textW(qtyText(x,units),22)),aW=Math.max(700,mx(x=>textW(fmt(x.amount),22)));
+  // description line = description + one space + (reason) in smaller letters
+  const lineW=mx(x=>textW(x.desc,22)+(noteText(x)?50+textW(noteText(x),16):0));
+  const L={date:1050,hasQ:qW>0};
+  L.qtyR=2215+qW;                                    // "25 kl", "5 kl", "3 pcs" all END here (right-aligned), so the last letters line up
+  L.desc=L.hasQ?L.qtyR+170:2215;                     // small gap after the unit
+  const textEnd=L.desc+lineW;
+  L.amt=Math.min(9900,Math.max(9045,textEnd+500+aW)); // always a good space before the amount
+  L.fits=textEnd+250+aW<=L.amt;
+  L.indRight=Math.max(0,10800-(L.amt+575));
+  L.total=L.amt+115;
+  return L;
+}
+function shortDate(iso){if(!iso)return '';const p=iso.split('-');return p[1]+'/'+p[2]+'/'+p[0].slice(2);}
+function xesc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ---------- reading lines of text (OCR, paste, old reports) ---------- */
+const AMOUNT_RE=/(-?\d{1,3}(?:,\s?\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*(?:php|ph|p|₱)?\.?\s*$/i;
+const QTY_RE=/^(\d+(?:\.\d+)?)\s*(kilos?|kgs?|kls?|grams?|pcs?\.?|pieces?|packs?|pk|boxe?s?|bx|btl|gallons?|gals?|liters?|ltrs?|sacks?|bottles?|dozens?|doz|sets?|rolls?|meters?|mtrs?|cans?|trays?|reams?|bags?|units?)(?=\s|$)\.?\s*/i;
+function toIso(mo,da,yr,yearHint){mo=+mo;da=+da;if(!(mo>=1&&mo<=12&&da>=1&&da<=31))return '';let y=yr?+yr:(yearHint||new Date().getFullYear());if(y<100)y+=2000;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0');}
+function splitLine(line,yearHint){
+  let l=String(line).replace(/ /g,' ').replace(/[₱]/g,' ').trim();
+  if(!l)return null;
+  const m=l.match(AMOUNT_RE);if(!m)return null;
+  const amount=parseNum(m[1]);let rest=l.slice(0,m.index).trim();
+  let date='';const d=rest.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2,4}))?(?=\s|$|[^\d])/);
+  if(d){date=toIso(d[1],d[2],d[3],yearHint);if(date)rest=rest.slice(d[0].length);}
+  const desc=rest.replace(/\s+/g,' ').replace(/^[\s\-–:.=|]+|(?:[\s\-–:=|]|\.{2,})+$/g,'').replace(/\s+(php|p)\.?$/i,'').trim();
+  if(!desc&&!date)return null;
+  let qty='',unit='',d2=desc;const qm=d2.match(QTY_RE);
+  if(qm&&qm[0].length<d2.length){qty=qm[1];unit=unitFull(qm[2]);d2=d2.slice(qm[0].length).trim();}
+  let note='';const nm=d2.match(/^(.*\S)\s*\(([^()]+)\)$/);if(nm){d2=nm[1].trim();note=nm[2].trim();}
+  return {date,qty,unit,desc:d2,note,amount};
+}
+function parseLines(text,yearHint){
+  const out=[];
+  for(const raw of String(text).split(/\r?\n/)){
+    const r=splitLine(raw,yearHint);if(!r)continue;
+    r.checked=!/\b(total|balance|cash on hand|change|vat|subtotal|tax|amount due|cash)\b/i.test(r.desc);
+    out.push(r);
+  }
+  return out;
+}
+function parseReportParagraphs(paras){
+  const L=paras.map(s=>String(s).replace(/ /g,' '));
+  const starts=[];L.forEach((l,i)=>{if(/STATEMENT OF CASH FLOW/i.test(l))starts.push(i);});
+  const res={y:null,m:null,church:'',sections:[]};
+  starts.forEach((st,k)=>{
+    const end=k+1<starts.length?starts[k+1]-1:L.length;
+    const seg=L.slice(st,end);
+    if(!res.church&&st>0)res.church=L[st-1].trim();
+    const sec={title:'',opening:0,cashIn:[],expenses:[],reported:{}};
+    let mode=null,seenOpening=false;
+    for(const raw of seg){
+      const line=raw.trim();if(!line)continue;const U=line.toUpperCase();
+      const mo=U.match(/MONTH OF\s+([A-Z]+)\s+(\d{4})/);
+      if(mo){const mi=MONTHS.indexOf(mo[1]);if(mi>=0&&res.m==null){res.m=mi;res.y=+mo[2];}continue;}
+      if(/STATEMENT OF CASH FLOW/.test(U))continue;
+      if(/^PREPARED BY/.test(U))break;
+      const amt=()=>{const m=line.match(AMOUNT_RE);return m?parseNum(m[1]):0;};
+      if(/^CASH ON HAND/.test(U)){if(!seenOpening){sec.opening=amt();seenOpening=true;}else if(sec.reported.closing==null)sec.reported.closing=amt();mode=null;continue;}
+      if(/^ADD:?\s*CASH[\s-]*IN/.test(U)){mode='in';continue;}
+      if(/^TOTAL CASH[\s-]*IN/.test(U)){sec.reported.totalIn=amt();mode=null;continue;}
+      if(/^LESS/.test(U)){mode='exp';continue;}
+      if(/^TOTAL EXPENSES/.test(U)){sec.reported.totalExp=amt();mode=null;continue;}
+      if(/^NO EXPENSES/.test(U))continue;
+      if(mode==='in'){const r=splitLine(line,res.y);if(r)sec.cashIn.push({label:r.desc||'TITHES & OFFERING',amount:r.amount});}
+      else if(mode==='exp'){const r=splitLine(line,res.y);if(r)sec.expenses.push({date:r.date,qty:r.qty,unit:r.unit,desc:r.desc,note:r.note,amount:r.amount});}
+      else if(!seenOpening)sec.title=line;
+    }
+    res.sections.push(sec);
+  });
+  return res;
+}
+
+/* ---------- tiny ZIP writer / reader (no internet needed) ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder();const parts=[];const central=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const f of files){
+    const name=enc.encode(f.name);const data=typeof f.data==='string'?enc.encode(f.data):f.data;const crc=crc32(data);
+    const common=[...u16(20),...u16(0),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+    const local=new Uint8Array([...u32(0x04034b50),...common]);
+    parts.push(local,name,data);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...common,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=local.length+name.length+data.length;
+  }
+  const cdSize=central.reduce((t,a)=>t+a.length,0);
+  const endRec=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  const all=[...parts,...central,endRec];const out=new Uint8Array(all.reduce((t,a)=>t+a.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length;}return out;
+}
+async function unzipEntry(bytes,wanted){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let e=bytes.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Not a valid .docx file');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const dec=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(bytes.subarray(p+46,p+46+nl));
+    if(name===wanted){
+      const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);const data=bytes.subarray(start,start+csize);
+      if(method===0)return dec.decode(data);
+      const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return dec.decode(await new Response(stream).arrayBuffer());
+    }
+    p+=46+nl+xl+cl;
+  }
+  throw new Error(wanted+' not found in file');
+}
+function docxParagraphs(xml){
+  const body=xml.split(/<w:body>/)[1]||xml;const un=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  return (body.match(/<w:p[ >][\s\S]*?<\/w:p>/g)||[]).map(p=>[...p.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>/g)].map(m=>m[0]==='<w:tab/>'?'\t':un(m[1])).join(''));
+}
+async function readDocxReport(bytes){return parseReportParagraphs(docxParagraphs(await unzipEntry(bytes,'word/document.xml')));}
+
+/* ---------- Word (.docx) builder that follows the church's format ---------- */
+function buildDocumentXml(rep,st){
+  const W=10800; // text width in twips (8.5in page, 0.5in margins)
+  const rpr=o=>{const f=o.font||'Arial',sz=o.sz||24;return '<w:rPr><w:rFonts w:ascii="'+xesc(f)+'" w:hAnsi="'+xesc(f)+'" w:eastAsia="'+xesc(f)+'" w:cs="'+xesc(f)+'"/>'+(o.b?'<w:b/><w:bCs/>':'')+'<w:noProof/>'+(o.color?'<w:color w:val="'+o.color+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/></w:rPr>';};
+  const r=(text,o={})=>String(text).split('\t').map((t,i)=>(i?'<w:r>'+rpr(o)+'<w:tab/></w:r>':'')+(t?'<w:r>'+rpr(o)+'<w:t xml:space="preserve">'+xesc(t)+'</w:t></w:r>':'')).join('');
+  const p=(runs,o={})=>{let x='';
+    if(o.keepNext)x+='<w:keepNext/>';
+    if(o.pageBreak)x+='<w:pageBreakBefore/>';
+    if(o.border)x+='<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>';
+    if(o.shade)x+='<w:shd w:val="clear" w:color="auto" w:fill="000000"/>';
+    if(o.tabs)x+='<w:tabs>'+o.tabs.map(([v,pos])=>'<w:tab w:val="'+v+'" w:pos="'+pos+'"/>').join('')+'</w:tabs>';
+    x+='<w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:adjustRightInd w:val="0"/><w:snapToGrid w:val="0"/>';
+    x+='<w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'" w:line="240" w:lineRule="auto"/>';
+    if(o.ind)x+='<w:ind w:left="'+(o.ind[0]||0)+'" w:right="'+(o.ind[1]||0)+'"/>';
+    x+='<w:jc w:val="left"/>';
+    return '<w:p><w:pPr>'+x+'</w:pPr>'+runs+'</w:p>';};
+  const WHITE={color:'FFFFFF',sz:28};
+  const bar=(label,note,amount,o={})=>p(r(label,WHITE)+(note?r('('+note+')',{color:'FFFFFF',sz:18}):'')+r('\t'+fmt(amount),WHITE),Object.assign({shade:true,tabs:[['right',W]],after:120},o));
+  const y=rep.y,m=rep.m,prevEnd=endLabel(y,m-1),curEnd=endLabel(y,m);
+  const church=(st.church||'').toUpperCase(),hf=st.headerFont||'Cambria';
+  let body='',first=true;const LY=expenseLayout(rep,st.units);
+  for(const sec of rep.sections){
+    if(sec.include===false)continue;
+    const c=calc(sec);
+    body+=p(r(church,{font:hf,b:true,sz:28}),{pageBreak:!first});first=false;
+    body+=p(r('STATEMENT OF CASH FLOW',{font:hf,b:true,sz:28}));
+    body+=p(r('MONTH OF '+MONTHS[m]+' '+y,{font:hf,b:true,sz:28}),{after:240});
+    if(sec.title)body+=p(r(sec.title.toUpperCase(),{font:'Calibri',sz:24}),{after:200});
+    body+=bar('CASH ON HAND '+prevEnd,'',sec.opening,{after:160});
+    body+=p(r('ADD: CASH IN',{font:'Calibri',sz:20}),{after:40});
+    const ins=(sec.cashIn||[]).filter(x=>x.label||x.amount);
+    (ins.length?ins:[{label:'TITHES & OFFERING',amount:0}]).forEach(x=>{body+=p(r((x.label||'').toUpperCase()+'\t'+fmt(x.amount)),{ind:[720,0],tabs:[['right',8260]],after:60});});
+    body+=bar('TOTAL CASH-IN '+curEnd+' ','PLUS CASH ON HAND',c.totalIn,{before:100,after:160});
+    body+=p(r('LESS: EXPENSES/ DISBURSEMENT'),{after:80,keepNext:true});
+    const ex=(sec.expenses||[]).filter(x=>x.desc||x.amount);
+    if(ex.length){
+      ex.forEach((x,i)=>{const C={font:'Calibri',sz:22};
+        const tabs=[['left',LY.date]];if(LY.hasQ)tabs.push(['right',LY.qtyR]);tabs.push(['left',LY.desc],['right',LY.amt]);
+        const nt=noteText(x);
+        const runs=r('\t'+shortDate(x.date)+(LY.hasQ?'\t'+qtyText(x,st.units):'')+'\t'+(x.desc||''),C)+(nt?r(' ',C)+r(nt,{font:'Calibri',sz:16}):'')+r('\t'+fmt(x.amount),C);
+        body+=p(runs,{ind:[790,LY.indRight],tabs,border:i===ex.length-1,after:i===ex.length-1?60:0,keepNext:i>=ex.length-2});});
+      body+=p(r('TOTAL EXPENSES\t'+fmt(c.exp),{b:true}),{ind:[720,0],tabs:[['right',LY.total]],before:160,after:120,keepNext:true});
+    }else{
+      body+=p(r('NO EXPENSES'),{ind:[720,0],after:160,keepNext:true});
+    }
+    body+=bar('CASH ON HAND '+curEnd+' ',sec.closingNote||'CASH ON HAND MINUS EXPENSES',c.closing,{after:120,keepNext:true});
+    body+=p(r('CASH ON HAND '+curEnd+'\t₱'+fmt(c.closing),{sz:28}),{tabs:[['right',W]],keepNext:true});
+    body+=p(r('PREPARED BY:\tAUDITED BY:',{sz:22}),{tabs:[['left',5140]],before:1300,keepNext:true});
+    const sg=rep.signers||st,pr=sg.prepared||[],au=sg.audited||[],n=Math.max(pr.length,au.length);
+    for(let i=0;i<n;i++){const a=pr[i]||{},b=au[i]||{};const tabs=[['center',3270],['center',8350]];
+      body+=p(r('\t'+(a.name||'')+'\t'+(b.name||''),{sz:22}),{tabs,before:i?900:620,keepNext:true});
+      body+=p(r('\t'+(a.title||'')+'\t'+(b.title||''),{sz:22}),{tabs,keepNext:i<n-1});}
+  }
+  if(!body)body=p(r('(No pages selected)'));
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+'<w:sectPr><w:pgSz w:w="12240" w:h="15840" w:code="1"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="708"/></w:sectPr></w:body></w:document>';
+}
+function buildDocx(rep,st){
+  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/></Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  const drels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/></Relationships>';
+  const W_NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const settingsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings '+W_NS+'><w:zoom w:percent="100"/><w:proofState w:spelling="clean" w:grammar="clean"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/><w:compatSetting w:name="overrideTableStyleFontSizeAndJustification" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="enableOpenTypeFeatures" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="doNotFlipMirrorIndents" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/></w:compat></w:settings>';
+  const font=(n,pan,fam,pitch)=>'<w:font w:name="'+xesc(n)+'"><w:panose1 w:val="'+pan+'"/><w:charset w:val="00"/><w:family w:val="'+fam+'"/><w:pitch w:val="'+pitch+'"/></w:font>';
+  const hf=(st&&st.headerFont)||'Cambria';
+  const fontsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts '+W_NS+'>'+font('Arial','020B0604020202020204','swiss','variable')+font('Calibri','020F0502020204030204','swiss','variable')+font('Cambria','02040503050406030204','roman','variable')+(['Arial','Calibri','Cambria'].includes(hf)?'':font(hf,'02040503050406030204','roman','variable'))+'</w:fonts>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-PH" w:eastAsia="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
+  return zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'word/_rels/document.xml.rels',data:drels},{name:'word/styles.xml',data:styles},{name:'word/settings.xml',data:settingsXml},{name:'word/fontTable.xml',data:fontsXml},{name:'word/document.xml',data:buildDocumentXml(rep,st)}]);
+}
+</script>
+
+<!-- ===================== APP (screen) ===================== -->
+<script>
+const DEFAULT_SETTINGS={
+  church:'ROTONDA CHURCH OF CHRIST',
+  headerFont:'Cambria',
+  prepared:[{name:'SIS ANTONIETA OTADOY',title:'TREASURER'}],
+  audited:[{name:'SIS. MARILYN J. ESCOTO',title:'AUDITOR'},{name:'SIS CHRISTINE O. MALLARI',title:'AUDITOR'}],
+  units:DEFAULT_UNITS,
+  sections:[{key:'general',title:'',closingNote:'CASH ON HAND MINUS EXPENSES',label:'General Fund'},{key:'youth',title:'YOUTH OFFERING',closingNote:'CASH IN MINUS EXPENSES',label:'Youth Offering'}]
+};
+const $=s=>document.querySelector(s);
+const esc=xesc;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const titleCase=s=>s.charAt(0)+s.slice(1).toLowerCase();
+const key=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const prevYM=(y,m)=>m===0?[y-1,11]:[y,m-1];
+const nextYM=(y,m)=>m===11?[y+1,0]:[y,m+1];
+
+let settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),load('ccr.settings')||{});
+let db=load('ccr.months')||{};
+let report,activeSec=0,review=[],reviewSource='';
+
+function newSection(s,prev){
+  const ps=prev&&prev.sections.find(x=>x.key===s.key);
+  return {key:s.key,title:s.title,closingNote:s.closingNote,include:ps?ps.include!==false:true,opening:ps?calc(ps).closing:0,openingAuto:!!ps,cashIn:[{id:uid(),label:'TITHES & OFFERING',amount:0}],expenses:[]};
+}
+function defaultSigners(){return {prepared:JSON.parse(JSON.stringify(settings.prepared||[])),audited:JSON.parse(JSON.stringify(settings.audited||[]))};}
+function newReport(y,m){const [py,pm]=prevYM(y,m);const prev=db[key(py,pm)];return {y,m,signers:defaultSigners(),sections:settings.sections.map(s=>newSection(s,prev))};}
+function openMonth(y,m){
+  report=db[key(y,m)]?JSON.parse(JSON.stringify(db[key(y,m)])):newReport(y,m);
+  if(!report.signers)report.signers=defaultSigners();
+  // keep carried-over openings fresh
+  const [py,pm]=prevYM(y,m),prev=db[key(py,pm)];
+  report.sections.forEach(s=>{if(s.openingAuto&&prev){const ps=prev.sections.find(x=>x.key===s.key);if(ps)s.opening=calc(ps).closing;}});
+  $('#selMonth').value=m;$('#selYear').value=y;
+  activeSec=Math.min(activeSec,report.sections.length-1);
+  renderAll();
+}
+let saveTimer;
+function save(){
+  db[key(report.y,report.m)]=JSON.parse(JSON.stringify(report));
+  propagate(report.y,report.m);
+  try{localStorage.setItem('ccr.months',JSON.stringify(db));setStatus('Saved');}catch(e){setStatus('Could not save!');}
+}
+function changed(){clearTimeout(saveTimer);setStatus('…');saveTimer=setTimeout(save,400);updateLive();}
+function propagate(y,m){
+  // carry each month's closing into the following months that use "carried over" openings
+  for(let i=0;i<240;i++){
+    const cur=db[key(y,m)];[y,m]=nextYM(y,m);const nx=db[key(y,m)];if(!cur||!nx)break;
+    nx.sections.forEach(s=>{if(s.openingAuto){const cs=cur.sections.find(x=>x.key===s.key);if(cs)s.opening=calc(cs).closing;}});
+  }
+}
+function setStatus(t){$('#status').textContent=t;}
+
+/* ---------- render ---------- */
+function renderUnits(){$('#units').innerHTML=(settings.units||DEFAULT_UNITS).filter(u=>u.name).map(u=>'<option value="'+esc(u.name)+'">'+esc(u.abbr?'on paper: '+u.abbr:'')+'</option>').join('');}
+function renderAll(){renderUnits();$('#brandName').textContent=settings.church||'Church Report';renderTabs();renderForm();renderReview();renderPreview();showActivePage(false);}
+function secLabel(s){return s.key==='general'?'Main':s.key==='youth'?'Youth':(s.title||'Fund');}
+/* day picker: month & year come from the report, so only the day is chosen */
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function inMonth(iso){if(!iso)return true;const p=iso.split('-');return +p[0]===report.y&&+p[1]===report.m+1;}
+function isoDay(d){return report.y+'-'+String(report.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function daySelect(attrs,iso){
+  const last=new Date(report.y,report.m+1,0).getDate();const mon=titleCase(MONTHS[report.m]).slice(0,3);
+  let o='<option value="">(no date)</option>';
+  if(iso&&!inMonth(iso))o+='<option value="'+esc(iso)+'" selected>⚠ '+esc(shortDate(iso))+' (other month)</option>';
+  for(let d=1;d<=last;d++){const v=isoDay(d),w=new Date(report.y,report.m,d).getDay();
+    o+='<option value="'+v+'"'+(v===iso?' selected':'')+(w===0?' style="font-weight:700"':'')+'>'+DOW[w]+' '+mon+' '+d+'</option>';}
+  return '<select class="txt day'+(iso&&!inMonth(iso)?' bad':'')+'" '+attrs+'>'+o+'</select>';
+}
+function moveToMonth(iso){if(!iso)return iso;const last=new Date(report.y,report.m+1,0).getDate();return isoDay(Math.min(+iso.split('-')[2],last));}
+function renderTabs(){
+  $('#secTabs').innerHTML=report.sections.map((s,i)=>'<button class="tab '+(i===activeSec?'on':'')+'" data-sec="'+i+'"><span class="dot" style="background:'+(s.key==='youth'?'#e0a43a':'#5b84c9')+'"></span>'+(i+1)+'. '+esc(secLabel(s))+' <span style="font-weight:400;opacity:.75">('+s.expenses.length+')</span></button>').join('');
+}
+function renderForm(){
+  renderTabs();
+  const s=report.sections[activeSec],y=report.y,m=report.m;const [py,pm]=prevYM(y,m);const prev=db[key(py,pm)];
+  const ps=prev&&prev.sections.find(x=>x.key===s.key);const prevClose=ps?calc(ps).closing:null;
+  let hint;
+  if(s.openingAuto&&ps)hint='Carried over from '+titleCase(MONTHS[pm])+' '+py+' closing.';
+  else if(prevClose!=null&&round2(prevClose)!==round2(s.opening))hint='Entered by hand. '+titleCase(MONTHS[pm])+' closing was '+fmt(prevClose)+'. <button data-act="use-prev">Use that</button>';
+  else hint=prevClose==null?'No saved report for '+titleCase(MONTHS[pm])+', so type the starting cash on hand.':'Matches '+titleCase(MONTHS[pm])+' closing.';
+  let h='';
+  h+='<div class="card">';
+  h+='<label class="chk"><input type="checkbox" data-f="include" '+(s.include!==false?'checked':'')+'> Include this page in the report</label>';
+  h+='<div class="field"><label>Cash on hand '+esc(endLabel(y,m-1))+'</label><input class="txt money" data-f="opening" value="'+fmt(s.opening)+'" inputmode="decimal"><div class="hint" id="openHint">'+hint+'</div></div>';
+  h+='</div>';
+  h+='<div class="card"><h3>Cash in</h3>';
+  h+='<div class="grid-in grid-head"><span>Description</span><span style="text-align:right">Amount</span><span></span></div>';
+  s.cashIn.forEach(x=>{h+='<div class="grid-in"><input class="txt" data-f="in-label" data-id="'+x.id+'" value="'+esc(x.label)+'"><input class="txt money" data-f="in-amt" data-id="'+x.id+'" value="'+(x.amount?fmt(x.amount):'')+'" inputmode="decimal" placeholder="0.00"><button class="btn ghost" data-act="del-in" data-id="'+x.id+'" title="Remove">✕</button></div>';});
+  h+='<div class="row-actions"><button class="btn small" data-act="add-in">+ Add cash-in line</button></div></div>';
+  h+='<div class="card"><h3>Expenses / disbursement <span class="count">'+s.expenses.length+' item'+(s.expenses.length===1?'':'s')+'</span></h3>';
+  if(s.expenses.length){
+    h+='<div class="grid-exp grid-head"><span>Date</span><span>Qty</span><span>Unit</span><span>Description</span><span>Reason / to whom</span><span style="text-align:right">Amount</span><span></span></div>';
+    s.expenses.forEach(x=>{h+='<div class="grid-exp">'+daySelect('data-f="ex-date" data-id="'+x.id+'"',x.date||'')+'<input class="txt" data-f="ex-qty" data-id="'+x.id+'" value="'+esc(x.qty||'')+'" inputmode="decimal" placeholder="#"><input class="txt" data-f="ex-unit" data-id="'+x.id+'" value="'+esc(x.unit||'')+'" list="units" placeholder="unit"><input class="txt" data-f="ex-desc" data-id="'+x.id+'" value="'+esc(x.desc)+'" placeholder="What was it for?"><input class="txt note" data-f="ex-note" data-id="'+x.id+'" value="'+esc(x.note||'')+'" placeholder="optional"><input class="txt money" data-f="ex-amt" data-id="'+x.id+'" value="'+(x.amount?fmt(x.amount):'')+'" inputmode="decimal" placeholder="0.00"><button class="btn ghost" data-act="del-ex" data-id="'+x.id+'" title="Remove">✕</button></div>';});
+  }else h+='<div class="empty">No expenses yet. The report will say “NO EXPENSES”.</div>';
+  if(s.expenses.length&&!expenseLayout(report,settings.units).fits)h+='<div class="warn">Some descriptions or reasons are too long to fit on one line of the paper. Shorten the longest ones.</div>';
+  const off=s.expenses.filter(x=>x.date&&!inMonth(x.date)).length;
+  if(off)h+='<div class="warn">'+off+' date'+(off===1?' is':'s are')+' not in '+titleCase(MONTHS[report.m])+' '+report.y+'. <button class="btn small" data-act="fix-dates">Move '+(off===1?'it':'them')+' to '+titleCase(MONTHS[report.m])+' (same day)</button></div>';
+  h+='<div class="row-actions"><button class="btn small" data-act="add-ex">+ Add expense</button>'+(s.expenses.length>1?'<button class="btn small" data-act="sort-ex">Sort by date</button>':'')+'</div>';
+  h+='<div class="muted" style="margin-top:6px">Dates use the month at the top. Pick only the day; Sundays are in bold. Units show in full here and print short on paper (kilos → kl); change the short forms in Settings.</div></div>';
+  h+='<div class="card"><h3>Totals</h3><div class="summary" id="summary"></div><div id="checks"></div></div>';
+  h+=signersCard();
+  $('#form').innerHTML=h;
+  updateLive();
+}
+function signersCard(){
+  const sg=report.signers;
+  const rows=(k,label)=>'<div class="grid-head" style="margin:8px 0 4px">'+label+'</div>'+sg[k].map((p,i)=>'<div class="grid-sig"><input class="txt" data-f="sig" data-k="'+k+'" data-i="'+i+'" data-p="name" value="'+esc(p.name)+'" placeholder="Name"><input class="txt" data-f="sig" data-k="'+k+'" data-i="'+i+'" data-p="title" value="'+esc(p.title)+'" placeholder="Title"><button class="btn ghost" data-act="sig-del" data-k="'+k+'" data-i="'+i+'" title="Remove">✕</button></div>').join('')+'<button class="btn small" data-act="sig-add" data-k="'+k+'">+ Add</button>';
+  return '<div class="card"><h3>Signatures <span class="count">same on Main and Youth pages</span></h3>'+rows('prepared','Prepared by')+rows('audited','Audited by')+
+    '<div class="muted" style="margin-top:10px">Changes here are saved for this month and become the default for new months. Reports already saved keep the names they had.</div>'+
+    '<div class="row-actions"><button class="btn small" data-act="sig-reset">Reset to original names</button></div></div>';
+}
+function signersChanged(){settings.prepared=JSON.parse(JSON.stringify(report.signers.prepared));settings.audited=JSON.parse(JSON.stringify(report.signers.audited));localStorage.setItem('ccr.settings',JSON.stringify(settings));changed();}
+function updateLive(){
+  const s=report.sections[activeSec];if(!s)return;const c=calc(s);
+  const sm=$('#summary');
+  if(sm)sm.innerHTML='<span class="t">Cash on hand '+esc(endLabel(report.y,report.m-1))+'</span><span class="v">'+fmt(s.opening)+'</span>'+
+    '<span class="t">+ Cash in</span><span class="v">'+fmt(c.cashIn)+'</span>'+
+    '<span class="t strong">Total cash-in</span><span class="v strong">'+fmt(c.totalIn)+'</span>'+
+    '<span class="t">− Total expenses</span><span class="v">'+fmt(c.exp)+'</span>'+
+    '<span class="t strong">Cash on hand '+esc(endLabel(report.y,report.m))+'</span><span class="v strong">'+fmt(c.closing)+'</span>';
+  const ck=$('#checks');
+  if(ck){let w='';const rp=s.reported;
+    if(rp){const bad=[];
+      if(rp.totalExp!=null&&round2(rp.totalExp)!==c.exp)bad.push('total expenses '+fmt(rp.totalExp)+' (items add up to '+fmt(c.exp)+')');
+      if(rp.totalIn!=null&&round2(rp.totalIn)!==c.totalIn)bad.push('total cash-in '+fmt(rp.totalIn)+' (adds up to '+fmt(c.totalIn)+')');
+      if(rp.closing!=null&&round2(rp.closing)!==c.closing)bad.push('closing cash on hand '+fmt(rp.closing)+' (adds up to '+fmt(c.closing)+')');
+      w=bad.length?'<div class="warn"><strong>Check the imported Word file:</strong> it says '+bad.join('; ')+'. This system always uses the added-up figures. If an item is missing, add it above.</div>':'<div class="okmsg">The imported Word file’s totals match the items.</div>';}
+    if(c.closing<0)w+='<div class="warn">Closing cash on hand is negative. Check the amounts.</div>';
+    ck.innerHTML=w;}
+  renderPreview();
+}
+
+function pvRow(items,cls,style){
+  return '<div class="pv-row '+(cls||'')+'" style="'+(style||'')+'">'+items.map(it=>{
+    let pos=it.l!=null?'left:'+it.l+'in':it.r!=null?'right:'+(7.5-it.r)+'in':'left:'+it.c+'in;transform:translateX(-50%)';
+    return '<span style="'+pos+(it.s?';'+it.s:'')+'">'+it.h+'</span>';}).join('')+'</div>';
+}
+function pageHtml(sec){
+  const y=report.y,m=report.m,prevEnd=endLabel(y,m-1),curEnd=endLabel(y,m),c=calc(sec);
+  const hf=esc(settings.headerFont||'');
+  const on=report.sections[activeSec]&&report.sections[activeSec].key===sec.key;
+  let h='<div class="page'+(on?' active':'')+'" data-key="'+sec.key+'" title="Click to edit this page">';
+  h+='<div class="pv-h" style="font-family:\''+hf+'\',Cambria,Georgia,serif">'+esc((settings.church||'').toUpperCase())+'<br>STATEMENT OF CASH FLOW<br>MONTH OF '+MONTHS[m]+' '+y+'</div>';
+  if(sec.title)h+='<div class="pv-title">'+esc(sec.title.toUpperCase())+'</div>';
+  h+=pvRow([{l:0,h:'CASH ON HAND '+prevEnd},{r:7.5,h:fmt(sec.opening)}],'pv-bar','padding-bottom:8pt');
+  h+='<div class="pv-cal" style="font-size:10pt;line-height:1.22;margin-bottom:2pt">ADD: CASH IN</div>';
+  const ins=sec.cashIn.filter(x=>x.label||x.amount);
+  (ins.length?ins:[{label:'TITHES & OFFERING',amount:0}]).forEach(x=>{h+=pvRow([{l:.5,h:esc((x.label||'').toUpperCase())},{r:5.74,h:fmt(x.amount)}],'','font-size:12pt;margin-bottom:3pt');});
+  h+=pvRow([{l:0,h:'TOTAL CASH-IN '+curEnd+' <small>(PLUS CASH ON HAND)</small>'},{r:7.5,h:fmt(c.totalIn)}],'pv-bar','padding:5pt 0 8pt');
+  h+=pvRow([{l:0,h:'LESS: EXPENSES/ DISBURSEMENT'}],'','font-size:12pt;margin-bottom:4pt');
+  const ex=sec.expenses.filter(x=>x.desc||x.amount);
+  if(ex.length){
+    const LY=expenseLayout(report,settings.units),tw=v=>(v/1440).toFixed(3)+'in';
+    ex.forEach((x,i)=>{const last=i===ex.length-1;h+='<div class="pv-row pv-cal pv-exp" style="height:1.22em;line-height:1.22;font-size:11pt'+(last?';margin-bottom:3pt':'')+'">'+
+      (last?'<span style="left:'+tw(790)+';right:'+tw(LY.indRight)+';top:auto;bottom:-1px;border-bottom:1px solid #000"></span>':'')+
+      '<span style="left:'+tw(LY.date)+'">'+shortDate(x.date)+'</span>'+
+      (LY.hasQ?'<span style="right:'+tw(10800-LY.qtyR)+'">'+esc(qtyText(x,settings.units))+'</span>':'')+
+      '<span style="left:'+tw(LY.desc)+'">'+esc(x.desc)+(noteText(x)?' <span style="font-size:8pt">'+esc(noteText(x))+'</span>':'')+'</span>'+
+      '<span style="right:'+tw(10800-LY.amt)+'">'+fmt(x.amount)+'</span></div>';});
+    h+='<div class="pv-tail">';
+    h+=pvRow([{l:.5,h:'TOTAL EXPENSES'},{r:LY.total/1440,h:fmt(c.exp)}],'','font-size:12pt;font-weight:700;margin:8pt 0 6pt');
+  }else{h+=pvRow([{l:.5,h:'NO EXPENSES'}],'','font-size:12pt;margin-bottom:8pt');h+='<div class="pv-tail">';}
+  h+=pvRow([{l:0,h:'CASH ON HAND '+curEnd+' <small>('+esc(sec.closingNote||'CASH ON HAND MINUS EXPENSES')+')</small>'},{r:7.5,h:fmt(c.closing)}],'pv-bar','padding-bottom:6pt');
+  h+=pvRow([{l:0,h:'CASH ON HAND '+curEnd},{r:7.5,h:'₱'+fmt(c.closing)}],'','font-size:14pt');
+  h+=pvRow([{l:0,h:'PREPARED BY:'},{l:3.57,h:'AUDITED BY:'}],'','font-size:11pt;margin-top:65pt');
+  const sg=report.signers||settings,pr=sg.prepared||[],au=sg.audited||[],n=Math.max(pr.length,au.length);
+  for(let i=0;i<n;i++){const a=pr[i]||{},b=au[i]||{};
+    h+=pvRow([{c:2.27,h:esc(a.name||'')},{c:5.8,h:esc(b.name||'')}],'','font-size:11pt;margin-top:'+(i?45:31)+'pt');
+    h+=pvRow([{c:2.27,h:esc(a.title||'')},{c:5.8,h:esc(b.title||'')}],'','font-size:11pt');}
+  return h+'</div></div>';
+}
+/* split a page that is taller than one sheet, the way Word does:
+   expense lines flow onto the next sheet; the closing block (totals + signatures)
+   stays together and takes the last 2 expense lines with it */
+function paginate(){
+  const probe=document.createElement('div');probe.style.cssText='height:10in;position:absolute;visibility:hidden';
+  $('#pages').appendChild(probe);const limit=probe.offsetHeight;probe.remove();
+  let pg=$('#pages .page');
+  for(let guard=0;pg&&guard<60;guard++){
+    const kids=[...pg.children];if(!kids.length){pg=pg.nextElementSibling;continue;}
+    const top0=kids[0].offsetTop;let cut=-1;
+    for(let i=0;i<kids.length;i++){if(kids[i].offsetTop-top0+kids[i].offsetHeight>limit){cut=i;break;}}
+    if(cut<=0){pg=pg.nextElementSibling;continue;}
+    if(kids[cut].classList.contains('pv-tail')){let k=0;while(k<2&&cut-1>0&&kids[cut-1].classList.contains('pv-exp')){cut--;k++;}}
+    const np=document.createElement('div');np.className=pg.className+' cont';np.dataset.key=pg.dataset.key;np.title=pg.title;
+    kids.slice(cut).forEach(k=>np.appendChild(k));
+    if(np.firstElementChild)np.firstElementChild.style.marginTop='0';
+    pg.after(np);pg=np;
+  }
+}
+function renderPreview(){
+  const pages=report.sections.filter(s=>s.include!==false);
+  $('#pages').innerHTML=pages.map(pageHtml).join('')||'<p class="muted">No pages selected.</p>';
+  paginate();
+  const sheets=document.querySelectorAll('#pages .page').length;
+  $('#pageCount').textContent=sheets+' sheet'+(sheets===1?'':'s')+(sheets>pages.length?' (long list continues on the next sheet)':'');
+  const s=report.sections[activeSec],lb=$('#pvLabel');
+  if(s&&lb)lb.textContent=s.include!==false?'Showing: '+secLabel(s)+' page':secLabel(s)+' page is not included in the report';
+}
+
+/* ---------- form events ---------- */
+function findRow(list,id){return list.find(x=>x.id===id);}
+$('#form').addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;const s=report.sections[activeSec];
+  if(f==='opening'){s.opening=parseNum(t.value);s.openingAuto=false;}
+  else if(f==='in-label')findRow(s.cashIn,t.dataset.id).label=t.value;
+  else if(f==='in-amt')findRow(s.cashIn,t.dataset.id).amount=parseNum(t.value);
+  else if(f==='ex-date')findRow(s.expenses,t.dataset.id).date=t.value;
+  else if(f==='ex-qty')findRow(s.expenses,t.dataset.id).qty=t.value.trim();
+  else if(f==='ex-unit')findRow(s.expenses,t.dataset.id).unit=t.value.trim();
+  else if(f==='ex-note')findRow(s.expenses,t.dataset.id).note=t.value;
+  else if(f==='ex-desc')findRow(s.expenses,t.dataset.id).desc=t.value;
+  else if(f==='ex-amt')findRow(s.expenses,t.dataset.id).amount=parseNum(t.value);
+  else if(f==='include')s.include=t.checked;
+  else if(f==='sig'){report.signers[t.dataset.k][+t.dataset.i][t.dataset.p]=t.value;signersChanged();return;}
+  changed();
+});
+$('#form').addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('money')&&t.value.trim()){t.value=fmt(parseNum(t.value));}
+  if(t.dataset&&t.dataset.f==='opening')renderFormKeepScroll();});
+$('#form').addEventListener('change',e=>{if(e.target.dataset.f==='ex-date')renderFormKeepScroll();});
+function renderFormKeepScroll(){const y=window.scrollY;renderForm();window.scrollTo(0,y);}
+$('#form').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const s=report.sections[activeSec],id=b.dataset.id;
+  const a=b.dataset.act;
+  if(a==='add-in')s.cashIn.push({id:uid(),label:'',amount:0});
+  else if(a==='del-in')s.cashIn=s.cashIn.filter(x=>x.id!==id);
+  else if(a==='add-ex'){const last=s.expenses[s.expenses.length-1];s.expenses.push({id:uid(),date:last?last.date:'',qty:'',unit:'',desc:'',note:'',amount:0});}
+  else if(a==='del-ex')s.expenses=s.expenses.filter(x=>x.id!==id);
+  else if(a==='fix-dates')s.expenses.forEach(x=>{if(x.date&&!inMonth(x.date))x.date=moveToMonth(x.date);});
+  else if(a==='sort-ex')s.expenses.sort((p,q)=>(p.date||'9999').localeCompare(q.date||'9999'));
+  else if(a==='sig-add'){report.signers[b.dataset.k].push({name:'',title:b.dataset.k==='audited'?'AUDITOR':''});renderFormKeepScroll();signersChanged();return;}
+  else if(a==='sig-del'){report.signers[b.dataset.k].splice(+b.dataset.i,1);renderFormKeepScroll();signersChanged();return;}
+  else if(a==='sig-reset'){if(!confirm('Put back the original treasurer and auditors?'))return;report.signers={prepared:JSON.parse(JSON.stringify(DEFAULT_SETTINGS.prepared)),audited:JSON.parse(JSON.stringify(DEFAULT_SETTINGS.audited))};renderFormKeepScroll();signersChanged();return;}
+  else if(a==='use-prev'){s.openingAuto=true;const [py,pm]=prevYM(report.y,report.m);const ps=db[key(py,pm)].sections.find(x=>x.key===s.key);s.opening=calc(ps).closing;}
+  else return;
+  renderFormKeepScroll();changed();
+  if(a==='add-ex'||a==='add-in'){const ins=document.querySelectorAll(a==='add-ex'?'[data-f="ex-desc"]':'[data-f="in-label"]');ins[ins.length-1].focus();}
+});
+function selectSec(i){activeSec=i;renderTabs();renderForm();renderReview();showActivePage(true);}
+$('#secTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;selectSec(+b.dataset.sec);});
+// clicking a page in the preview opens that category
+$('#pages').addEventListener('click',e=>{const pg=e.target.closest('.page[data-key]');if(!pg)return;const i=report.sections.findIndex(s=>s.key===pg.dataset.key);if(i>=0&&i!==activeSec)selectSec(i);});
+// keep the preview showing the page of the category being edited
+function showActivePage(smooth){
+  const s=report.sections[activeSec];if(!s)return;
+  const pg=document.querySelector('#pages .page[data-key="'+s.key+'"]');
+  const wrap=document.querySelector('.preview-wrap');const label=$('#pvLabel');
+  if(label)label.textContent=pg?'Showing: '+secLabel(s)+' page':secLabel(s)+' is not included in the report';
+  if(!pg||!wrap)return;
+  if(wrap.scrollHeight>wrap.clientHeight+4){
+    const top=wrap.scrollTop+pg.getBoundingClientRect().top-wrap.getBoundingClientRect().top-34;
+    const target=Math.max(0,Math.min(top,wrap.scrollHeight-wrap.clientHeight));
+    wrap.scrollTo({top:target,behavior:smooth?'smooth':'auto'});
+    // if the smooth scroll did not happen (e.g. the window was in the background), jump there
+    clearTimeout(showActivePage.t);showActivePage.t=setTimeout(()=>{if(Math.abs(wrap.scrollTop-target)>6)wrap.scrollTop=target;},700);
+  }
+}
+
+/* ---------- month picker ---------- */
+$('#selMonth').innerHTML=MONTHS.map((n,i)=>'<option value="'+i+'">'+titleCase(n)+'</option>').join('');
+function pickChanged(){const y=+$('#selYear').value,m=+$('#selMonth').value;if(y>1999&&y<2101){clearTimeout(saveTimer);if(report&&db[key(report.y,report.m)])save();openMonth(y,m);}}
+$('#selMonth').addEventListener('change',pickChanged);$('#selYear').addEventListener('change',pickChanged);
+
+/* ---------- quick input: scan / paste / import ---------- */
+document.querySelectorAll('.qtab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.qtab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-qp]').forEach(p=>p.hidden=p.dataset.qp!==b.dataset.q);
+}));
+function setReview(rows,source){review=rows;reviewSource=source;renderReview();}
+function renderReview(){
+  const el=$('#review');
+  if(!review.length){el.innerHTML=reviewSource?'<div class="warn">No lines with an amount were found. Try a clearer photo, or type the items in.</div>':'';return;}
+  const def=report.sections[activeSec].key;
+  let h='<div class="muted" style="margin-bottom:6px">Found '+review.length+' line'+(review.length===1?'':'s')+'. Check them, choose Main or Youth for each, untick anything that is not an item, then add.</div>';
+  h+='<div class="row-actions" style="margin:0 0 8px"><span class="muted">Set all to:</span><button class="btn small" data-ract="all-general">Main</button><button class="btn small" data-ract="all-youth">Youth</button></div>';
+  h+='<div class="grid-rev grid-head"><span></span><span>Day</span><span>Qty</span><span>Unit</span><span>Description</span><span>Reason / to whom</span><span style="text-align:right">Amount</span><span>Category</span></div>';
+  review.forEach((r,i)=>{if(!r.cat)r.cat=def;
+    h+='<div class="grid-rev"><input type="checkbox" data-r="'+i+'" data-k="checked" '+(r.checked?'checked':'')+'>'+daySelect('data-r="'+i+'" data-k="date"',r.date||'')+'<input class="txt" data-r="'+i+'" data-k="qty" value="'+esc(r.qty||'')+'" placeholder="#"><input class="txt" data-r="'+i+'" data-k="unit" value="'+esc(r.unit||'')+'" list="units" placeholder="unit"><input class="txt" data-r="'+i+'" data-k="desc" value="'+esc(r.desc)+'"><input class="txt note" data-r="'+i+'" data-k="note" value="'+esc(r.note||'')+'" placeholder="optional"><input class="txt money" data-r="'+i+'" data-k="amount" value="'+fmt(r.amount)+'">'+
+      '<select class="txt cat cat-'+r.cat+'" data-r="'+i+'" data-k="cat">'+report.sections.map(s=>'<option value="'+s.key+'"'+(s.key===r.cat?' selected':'')+'>'+esc(secLabel(s))+'</option>').join('')+'</select></div>';});
+  h+='<div class="row-actions"><button class="btn primary small" data-ract="exp">Add ticked as expenses</button><button class="btn small" data-ract="in">Add ticked as cash in</button><button class="btn ghost small" data-ract="clear">Discard</button></div>';
+  if(reviewSource&&reviewSource.length>0)h+='<details style="margin-top:8px"><summary class="muted">Text that was read</summary><textarea class="txt" id="rawText" rows="6">'+esc(reviewSource)+'</textarea><button class="btn small" data-ract="reparse" style="margin-top:6px">Read this text again</button></details>';
+  el.innerHTML=h;
+}
+$('#review').addEventListener('input',e=>{const t=e.target,i=t.dataset.r;if(i==null)return;const k=t.dataset.k;review[+i][k]=k==='checked'?t.checked:k==='amount'?parseNum(t.value):t.value;
+  if(k==='cat')t.className='txt cat cat-'+t.value;});
+$('#review').addEventListener('click',e=>{const b=e.target.closest('[data-ract]');if(!b)return;const a=b.dataset.ract;
+  if(a==='clear'){setReview([],'');return;}
+  if(a==='reparse'){setReview(parseLines($('#rawText').value,report.y),$('#rawText').value);return;}
+  if(a.startsWith('all-')){review.forEach(r=>r.cat=a.slice(4));renderReview();return;}
+  const rows=review.filter(r=>r.checked);if(!rows.length)return;
+  const counts={};
+  rows.forEach(r=>{const s=report.sections.find(x=>x.key===r.cat)||report.sections[activeSec];counts[secLabel(s)]=(counts[secLabel(s)]||0)+1;
+    if(a==='exp')s.expenses.push({id:uid(),date:r.date,qty:r.qty||'',unit:r.unit||'',desc:r.desc,note:r.note||'',amount:r.amount});
+    else{s.cashIn=s.cashIn.filter(x=>x.label||x.amount);s.cashIn.push({id:uid(),label:([qtyText(r,settings.units),r.desc].filter(Boolean).join(' ')||'TITHES & OFFERING').toUpperCase(),amount:r.amount});}});
+  setReview([],'');renderTabs();renderForm();changed();setStatus('Added '+Object.entries(counts).map(([k,v])=>v+' to '+k).join(', '));
+});
+$('#btnParse').addEventListener('click',()=>{const t=$('#pasteText').value;setReview(parseLines(t,report.y),t||' ');});
+
+// OCR (image reader) — uses Tesseract.js, downloaded the first time it is needed
+let ocrWorker=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not download the image reader. Connect to the internet once, then try again.'));document.head.appendChild(s);});}
+function prepImage(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{
+  const scale=Math.min(3,Math.max(1,1800/Math.max(img.width,img.height)));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let v=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];v=Math.max(0,Math.min(255,(v-128)*1.35+128));p[i]=p[i+1]=p[i+2]=v;}
+  g.putImageData(d,0,0);res(c);};img.onerror=()=>rej(new Error('That file could not be opened as an image.'));img.src=URL.createObjectURL(file);});}
+async function runOcr(file){
+  const prog=$('#ocrProg'),bar=prog.firstElementChild,msg=$('#ocrMsg');
+  $('#imgPrev').innerHTML='<img src="'+URL.createObjectURL(file)+'" alt="">';
+  prog.style.display='block';bar.style.width='5%';msg.textContent='Preparing the image reader…';
+  try{
+    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    if(!ocrWorker)ocrWorker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'){bar.style.width=(10+m.progress*90)+'%';msg.textContent='Reading text… '+Math.round(m.progress*100)+'%';}}});
+    const canvas=await prepImage(file);
+    const {data}=await ocrWorker.recognize(canvas);
+    bar.style.width='100%';msg.textContent='Done. Check the lines below.';
+    setReview(parseLines(data.text,report.y),data.text||' ');
+  }catch(err){msg.textContent=err.message||String(err);bar.style.width='0';}
+}
+$('#fileImg').addEventListener('change',e=>{const f=e.target.files[0];if(f)runOcr(f);e.target.value='';});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f)runOcr(f);});
+document.addEventListener('paste',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){document.querySelector('.qtab[data-q="scan"]').click();runOcr(it.getAsFile());}});
+
+// import old Word reports
+$('#fileDocx').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';const out=[];let lastYM=null;
+  for(const f of files){
+    try{
+      const rep=await readDocxReport(new Uint8Array(await f.arrayBuffer()));
+      if(rep.m==null||!rep.sections.length)throw new Error('could not find “MONTH OF …” / “STATEMENT OF CASH FLOW”');
+      const k=key(rep.y,rep.m);
+      if(db[k]&&!confirm(titleCase(MONTHS[rep.m])+' '+rep.y+' already has data in this system. Replace it with “'+f.name+'”?')){out.push('<li>'+esc(f.name)+': skipped</li>');continue;}
+      const secs=settings.sections.map((d,i)=>{
+        const src=rep.sections.find(s=>/YOUTH/i.test(s.title)===(d.key==='youth'))||(d.key==='general'?rep.sections[0]:null);
+        if(!src)return Object.assign(newSection(d,null),{include:false});
+        return {key:d.key,title:d.key==='general'?'':(src.title||d.title),closingNote:d.closingNote,include:true,opening:src.opening,openingAuto:false,
+          cashIn:src.cashIn.length?src.cashIn.map(x=>({id:uid(),label:x.label,amount:x.amount})):[{id:uid(),label:'TITHES & OFFERING',amount:0}],
+          expenses:src.expenses.map(x=>({id:uid(),date:x.date,qty:x.qty||'',unit:x.unit||'',desc:x.desc,note:x.note||'',amount:x.amount})),reported:src.reported};
+      });
+      db[k]={y:rep.y,m:rep.m,sections:secs};
+      const warn=secs.some(s=>{if(!s.reported)return false;const c=calc(s);return (s.reported.closing!=null&&round2(s.reported.closing)!==c.closing)||(s.reported.totalExp!=null&&round2(s.reported.totalExp)!==c.exp);});
+      out.push('<li>'+esc(f.name)+' → '+titleCase(MONTHS[rep.m])+' '+rep.y+(warn?' <span style="color:var(--warn)">(totals in the file do not add up, see Totals)</span>':'')+'</li>');
+      if(!lastYM||rep.y*12+rep.m>lastYM[0]*12+lastYM[1])lastYM=[rep.y,rep.m];
+    }catch(err){out.push('<li>'+esc(f.name)+': '+esc(err.message)+'</li>');}
+  }
+  localStorage.setItem('ccr.months',JSON.stringify(db));
+  $('#importMsg').innerHTML='<ul style="padding-left:18px;margin:8px 0">'+out.join('')+'</ul>'+(lastYM?'<div class="okmsg">Opened '+titleCase(MONTHS[lastYM[1]])+' '+lastYM[0]+'. Choose the next month at the top to start a new report; its opening balance carries over automatically.</div>':'');
+  if(lastYM)openMonth(lastYM[0],lastYM[1]);
+});
+
+/* ---------- download / print / backup ---------- */
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+$('#btnDocx').addEventListener('click',()=>{save();download((report.m+1)+'. '+titleCase(MONTHS[report.m])+' '+report.y+'.docx',new Blob([buildDocx(report,settings)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));});
+$('#btnPrint').addEventListener('click',()=>window.print());
+$('#btnBackup').addEventListener('click',()=>{save();const d=new Date();download('church-report-backup-'+d.toISOString().slice(0,10)+'.json',new Blob([JSON.stringify({app:'church-cashflow',version:1,settings,months:db},null,1)],{type:'application/json'}));});
+$('#btnRestore').addEventListener('click',()=>$('#fileRestore').click());
+$('#fileRestore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.months)throw new Error('Not a backup file');
+    if(!confirm('Replace all saved months with the backup from '+f.name+'?'))return;
+    db=j.months;if(j.settings)settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),j.settings);
+    localStorage.setItem('ccr.months',JSON.stringify(db));localStorage.setItem('ccr.settings',JSON.stringify(settings));openMonth(report.y,report.m);setStatus('Backup restored');
+  }catch(err){alert('Could not restore: '+err.message);}
+});
+
+/* ---------- settings ---------- */
+let draft;
+function sigRows(list,kind){return list.map((p,i)=>'<div class="grid-sig"><input class="txt" data-sk="'+kind+'" data-i="'+i+'" data-p="name" value="'+esc(p.name)+'" placeholder="Name"><input class="txt" data-sk="'+kind+'" data-i="'+i+'" data-p="title" value="'+esc(p.title)+'" placeholder="Title"><button class="btn ghost" data-sdel="'+kind+'" data-i="'+i+'">✕</button></div>').join('')+'<button class="btn small" data-sadd="'+kind+'">+ Add person</button>';}
+function renderSettings(){
+  let h='<h3 style="margin:0 0 12px">Settings</h3>';
+  h+='<div class="field"><label>Church name (report heading)</label><input class="txt" data-s="church" value="'+esc(draft.church)+'"></div>';
+  h+='<div class="field"><label>Heading font</label><input class="txt" data-s="headerFont" value="'+esc(draft.headerFont)+'"><div class="hint">Your old reports name Dutch801 XBd BT, which Word shows as Cambria Bold, so Cambria matches the printed look.</div></div>';
+  h+='<h4>Prepared by</h4>'+sigRows(draft.prepared,'prepared');
+  h+='<h4>Audited by</h4>'+sigRows(draft.audited,'audited');
+  h+='<h4>Units (full name → printed on paper)</h4>'+draft.units.map((u,i)=>'<div class="grid-sig"><input class="txt" data-sk="units" data-i="'+i+'" data-p="name" value="'+esc(u.name)+'" placeholder="Full name, e.g. kilos"><input class="txt" data-sk="units" data-i="'+i+'" data-p="abbr" value="'+esc(u.abbr)+'" placeholder="On paper, e.g. kl"><button class="btn ghost" data-sdel="units" data-i="'+i+'">✕</button></div>').join('')+'<button class="btn small" data-sadd="units">+ Add unit</button>';
+  h+='<h4>Pages (funds)</h4>';
+  draft.sections.forEach((s,i)=>{h+='<div class="grid-sig" style="grid-template-columns:1fr 1fr"><input class="txt" data-sec="'+i+'" data-p="title" value="'+esc(s.title)+'" placeholder="Title under the heading (blank for general fund)"><input class="txt" data-sec="'+i+'" data-p="closingNote" value="'+esc(s.closingNote)+'" placeholder="Note in closing bar"></div>';});
+  h+='<div class="hint muted">These apply to months you start from now on.</div>';
+  $('#settingsBody').innerHTML=h;
+}
+$('#btnSettings').addEventListener('click',()=>{draft=JSON.parse(JSON.stringify(settings));if(!draft.units)draft.units=JSON.parse(JSON.stringify(DEFAULT_UNITS));renderSettings();$('#dlgSettings').showModal();});
+$('#settingsBody').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.s)draft[t.dataset.s]=t.value;
+  else if(t.dataset.sk)draft[t.dataset.sk][+t.dataset.i][t.dataset.p]=t.value;
+  else if(t.dataset.sec!=null)draft.sections[+t.dataset.sec][t.dataset.p]=t.value;});
+$('#settingsBody').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.sadd){draft[t.dataset.sadd].push(t.dataset.sadd==='units'?{name:'',abbr:''}:{name:'',title:''});renderSettings();}
+  else if(t.dataset.sdel){draft[t.dataset.sdel].splice(+t.dataset.i,1);renderSettings();}});
+$('#setCancel').addEventListener('click',()=>$('#dlgSettings').close());
+$('#setSave').addEventListener('click',()=>{
+  settings=draft;localStorage.setItem('ccr.settings',JSON.stringify(settings));
+  report.signers=defaultSigners();
+  report.sections.forEach(s=>{const d=settings.sections.find(x=>x.key===s.key);if(d&&!db[key(report.y,report.m)]){s.title=s.key==='general'?'':d.title;}if(d)s.closingNote=d.closingNote;});
+  $('#dlgSettings').close();renderAll();changed();});
+
+/* ---------- start ---------- */
+(function init(){
+  const months=Object.keys(db).sort();let y,m;
+  const t=new Date();m=t.getMonth()-1;y=t.getFullYear();if(m<0){m=11;y--;}
+  openMonth(y,m);
+})();
+</script>
+</body>
+</html>

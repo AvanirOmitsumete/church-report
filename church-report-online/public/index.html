@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Monthly Cash Flow Report</title>
+<meta name="theme-color" content="#2f80cf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--font:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,sans-serif;--serif:"Fraunces",Georgia,serif;--ink:#14304d;--muted:#5f7894;--line:#d9e6f3;--bg:#eef5fc;--card:#fff;--accent:#2f80cf;--accent-dark:#2368ad;--accent-soft:#e3effb;--pv:#dbe8f5;--warn:#9a3b1c;--warn-bg:#fcefe9;--ok:#2f6b3a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#eef5fc 0%,#f6faff 100%) fixed;font:14px/1.5 var(--font);color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 22px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(40,100,170,.06)}
+.brand{font-weight:700;font-size:15px;margin-right:auto;display:flex;align-items:center;gap:10px;line-height:1.2}
+.brand>div{display:flex;flex-direction:column}
+.brand-logo{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(20,60,110,.18))}
+.brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5aa9ec,#2a74c0);flex:none}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.monthpick{display:flex;gap:6px;align-items:center}
+.monthpick select,.monthpick input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.monthpick input{width:80px}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;white-space:nowrap;transition:border-color .15s,box-shadow .15s}
+.btn:hover{border-color:#a9c6e6}
+.btn.primary{background:linear-gradient(135deg,#3b8fd9,var(--accent-dark));border-color:var(--accent-dark);color:#fff;box-shadow:0 4px 12px rgba(42,116,192,.22)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:4px 9px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--warn)}
+.status{font-size:12px;color:var(--muted);min-width:60px}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr);gap:18px;padding:18px 22px;align-items:start;max-width:1680px;margin:0 auto}
+@media (max-width:1200px){main{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tab{padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:600;color:var(--muted)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(40,100,170,.05);padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card h3 .count{font-weight:400;color:var(--muted);font-size:12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.field .hint{font-size:12px;color:var(--muted)}
+.field .hint button{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0}
+input.txt,textarea.txt,select.txt{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+input.txt:focus,textarea.txt:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:10px}
+.grid-in{display:grid;grid-template-columns:1fr 130px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.grid-exp{display:grid;grid-template-columns:108px 46px 72px minmax(0,1.6fr) minmax(0,1fr) 90px 24px;gap:5px;align-items:center;margin-bottom:6px}
+.grid-head{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.summary{display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-variant-numeric:tabular-nums}
+.summary .t{color:var(--muted)}
+.summary .v{text-align:right}
+.summary .strong{font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+.okmsg{background:var(--accent-soft);color:var(--ok);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:10px}
+.qtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px -16px 12px;padding:0 10px}
+.qtab{border:0;background:none;padding:8px 10px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent}
+.qtab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.drop{border:2px dashed #b9d3ee;border-radius:12px;padding:18px;text-align:center;color:var(--muted);background:#f6faff}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop img{max-width:100%;max-height:220px;margin-top:10px;border-radius:6px}
+.progress{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
+.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+.review{margin-top:12px}
+.grid-rev{display:grid;grid-template-columns:20px 104px 44px 66px minmax(0,1.4fr) minmax(0,1fr) 84px 74px;gap:6px;align-items:center;margin-bottom:5px}
+select.cat{font-weight:600}
+input.note{font-size:12px}
+select.cat-general{background:#eef3fb;border-color:#c5d4ec}
+select.cat-youth{background:#fdf3e4;border-color:#ecd5ab}
+select.day.bad{border-color:var(--warn);color:var(--warn)}
+.tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.muted{color:var(--muted);font-size:12px}
+.preview-wrap{position:sticky;top:70px;max-height:calc(100vh - 88px);overflow:auto;background:var(--pv);border-radius:14px;padding:18px}
+.preview-head{position:sticky;top:-18px;z-index:2;background:var(--pv);padding:8px 0;margin-top:-8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.pages{zoom:.7}
+@media (max-width:1200px){.preview-wrap{position:static;max-height:none}}
+/* ---- report page replica (mirrors the Word layout) ---- */
+.page.active{outline:3px solid var(--accent);outline-offset:4px}
+.page[data-key]{cursor:pointer}
+.page{width:8.5in;height:11in;background:#fff;padding:.5in;margin:0 auto 22px;box-shadow:0 2px 10px rgba(0,0,0,.12);color:#000;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.pv-h{font-weight:700;font-size:14pt;line-height:1.18;margin-bottom:12pt}
+.pv-title{font-weight:700;font-size:14pt;line-height:1.18;margin-bottom:10pt}
+.pv-row{position:relative;height:1.15em;line-height:1.15;white-space:nowrap;box-sizing:content-box}
+.pv-row>span{position:absolute;top:0}
+.pv-bar{background:#000;color:#fff;font-size:14pt}
+.pv-bar small{font-size:8pt}
+.pv-cal{font-family:Calibri,Carlito,"Segoe UI",sans-serif}
+.pv-line{border-bottom:1px solid #000}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(15,40,70,.35)}
+.dlg-body{padding:18px 20px;max-height:70vh;overflow:auto}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:#f4f8fc}
+.dlg-body h4{margin:16px 0 8px;font-size:13px}
+.grid-sig{display:grid;grid-template-columns:1fr 140px 30px;gap:6px;margin-bottom:6px}
+/* ---- sign-in, menu, audit, vault, people ---- */
+#login{position:fixed;inset:0;z-index:100;overflow-y:auto;overflow-x:hidden;font-family:var(--font);background:radial-gradient(60% 50% at 85% 10%,#dcecfd 0%,transparent 70%),radial-gradient(50% 50% at 70% 100%,#e4f0fc 0%,transparent 70%),#f5f9fe}
+.lg-wrap{min-height:100%;display:grid;grid-template-columns:minmax(380px,46%) 1fr}
+/* left panel: deep blue, soft moving light, dot grid */
+.lg-side{position:relative;overflow:hidden;isolation:isolate;color:#fff;padding:40px 56px 34px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;
+  background:radial-gradient(120% 80% at 0% 0%,#1f62ad 0%,transparent 60%),linear-gradient(160deg,#0c2b55 0%,#15457f 48%,#2669b6 100%)}
+.lg-side::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.3px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 30% 45%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 30% 45%,#000 10%,transparent 75%)}
+.lg-orb{position:absolute;border-radius:50%;filter:blur(70px);z-index:-2;pointer-events:none;will-change:transform}
+.lg-orb.a{width:480px;height:480px;background:#3f97ec;opacity:.55;top:-180px;right:-160px;animation:lgOrbA 18s ease-in-out infinite alternate}
+.lg-orb.b{width:400px;height:400px;background:#6fbcff;opacity:.32;bottom:-170px;left:-140px;animation:lgOrbB 22s ease-in-out infinite alternate}
+.lg-orb.c{width:280px;height:280px;background:#f2cf7e;opacity:.14;top:40%;left:52%;animation:lgOrbC 26s ease-in-out infinite alternate}
+.lg-brand{align-self:center;display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 10px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);font-size:13px;font-weight:700;letter-spacing:.02em}
+.lg-brand .dot{width:8px;height:8px;border-radius:50%;background:#8fe0b0;box-shadow:0 0 0 4px rgba(143,224,176,.18);animation:lgBlink 2.6s ease-in-out infinite}
+.lg-hero{margin:auto 0;display:flex;flex-direction:column;align-items:center;width:100%}
+.lg-emblem{position:relative;width:150px;height:150px;margin:0 auto 30px}
+.lg-emblem::before{content:"";position:absolute;inset:-34px;border-radius:50%;background:radial-gradient(circle,rgba(160,210,255,.35) 0%,transparent 65%);animation:lgPulse 5s ease-in-out infinite}
+.lg-emblem::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(255,255,255,.16)}
+.lg-emblem .ring{position:absolute;inset:-12px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,rgba(255,255,255,.0) 60%,rgba(255,255,255,.85) 78%,transparent 86%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));animation:lgSpin 7s linear infinite}
+.lg-logo{position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 28px rgba(5,25,55,.45));animation:lgFloat 6s ease-in-out infinite}
+.lg-kicker{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#a9d3ff;margin-bottom:12px}
+.lg-hero h2{font-size:clamp(30px,3.2vw,44px);line-height:1.08;margin:0 0 16px;font-weight:800;letter-spacing:-.035em}
+.lg-hero h2 em{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.01em;padding-right:.08em;
+  background:linear-gradient(100deg,#ffffff 0%,#ffe3a6 35%,#ffffff 55%,#cfe7ff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lgShine 7s ease-in-out infinite}
+.lg-hero p{margin:0 auto;color:rgba(235,245,255,.82);max-width:430px;font-size:15.5px;line-height:1.6}
+.lg-points{list-style:none;padding:0;margin:30px auto 0;display:grid;gap:10px;width:100%;max-width:440px;text-align:left}
+.lg-points li{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);transition:transform .25s,background .25s,border-color .25s}
+.lg-points li:hover{transform:translateX(4px);background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.lg-points .ico{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.lg-points .ico svg{width:19px;height:19px}
+.lg-points b{display:block;font-size:14px;font-weight:700}
+.lg-points small{display:block;font-size:12.5px;color:rgba(225,240,255,.72)}
+.lg-note{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:rgba(225,240,255,.7)}
+.lg-note svg{width:14px;height:14px;flex:none}
+/* right side */
+.lg-main{position:relative;z-index:1;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;gap:18px}
+.lg-orb.d{width:340px;height:340px;background:#6aaef3;opacity:.7;top:calc(50% - 300px);left:calc(50% - 60px);filter:blur(50px);animation:lgOrbD 14s ease-in-out infinite alternate}
+.lg-orb.e{width:300px;height:300px;background:#f5cd78;opacity:.6;top:calc(50% + 10px);left:calc(50% - 300px);filter:blur(55px);animation:lgOrbE 17s ease-in-out infinite alternate}
+.lg-orb.f{width:240px;height:240px;background:#94bcff;opacity:.65;top:calc(50% + 60px);left:calc(50% + 90px);filter:blur(50px);animation:lgOrbF 20s ease-in-out infinite alternate}
+.login-card{position:relative;background:linear-gradient(140deg,rgba(255,255,255,.66),rgba(255,255,255,.34));-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.75);border-radius:26px;padding:40px 34px 32px;width:min(420px,100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 30px 70px -24px rgba(30,90,160,.35)}
+
+.login-card h1{font-size:27px;margin:0 0 6px;letter-spacing:-.03em;font-weight:800}
+.login-card .sub{color:var(--muted);font-size:14.5px;margin-bottom:26px}
+.lg-field{position:relative;margin-bottom:16px;border-radius:15px;transition:transform .25s,box-shadow .25s}
+.lg-field:focus-within{transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(31,95,166,.45)}
+.lg-field label{position:absolute;left:46px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:500;color:#6c86a3;pointer-events:none;transition:top .22s cubic-bezier(.2,.8,.2,1),font-size .22s,color .22s,transform .22s,letter-spacing .22s}
+.lg-field input:focus~label,.lg-field input:not(:placeholder-shown)~label,.lg-field input:-webkit-autofill~label{top:9px;transform:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.lg-field input:not(:focus):not(:placeholder-shown)~label{color:#6c86a3}
+.lg-field .ic{position:absolute;left:15px;top:50%;margin-top:-9px;width:18px;height:18px;color:#86a9cc;pointer-events:none;transition:color .2s}
+.lg-field input:focus~.ic{color:var(--accent);animation:lgHop .45s cubic-bezier(.3,1.6,.5,1)}
+.lg-field .bar{position:absolute;left:50%;right:50%;bottom:0;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#2f80cf,#7cc0ff,#e8c873);transition:left .35s cubic-bezier(.2,.8,.2,1),right .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.lg-field input:focus~.bar{left:14px;right:14px}
+.lg-field input{width:100%;font-size:16px;padding:24px 14px 8px 46px;border:1.5px solid #b9d0e8;border-radius:15px;background:rgba(255,255,255,.6);box-shadow:inset 0 1px 2px rgba(20,60,110,.06);color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s}
+.lg-field input::placeholder{color:transparent;transition:color .2s}
+.lg-field input:focus::placeholder{color:#a3b9d0;transition-delay:.12s}
+.lg-field input:hover{border-color:#8fb3da}
+.lg-field input:focus{outline:none;border-color:var(--accent);background:rgba(255,255,255,.85);box-shadow:0 0 0 4px rgba(47,128,207,.12)}
+.lg-field.pw input{padding-right:72px}
+.lg-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-size:13px;font-weight:700;padding:6px 10px;border-radius:9px}
+.lg-eye:hover{background:rgba(47,128,207,.1)}
+.lg-btn{position:relative;overflow:hidden;width:100%;border:0;border-radius:13px;padding:15px;font-size:15.5px;font-weight:700;letter-spacing:.01em;color:#fff;background:linear-gradient(135deg,#2f86d8 0%,#1f5fa6 100%);box-shadow:0 12px 26px -8px rgba(31,95,166,.55);margin-top:8px;transition:transform .15s,box-shadow .2s}
+.lg-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .6s}
+.lg-btn:hover{transform:translateY(-1px);box-shadow:0 16px 30px -8px rgba(31,95,166,.6)}
+.lg-btn:hover::after{left:120%}
+.lg-btn:active{transform:translateY(1px)}
+.lg-btn:disabled{opacity:.7;cursor:wait}
+.lg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.login-card .err{font-size:13px;margin-top:12px;border-radius:10px}
+.login-card .err:not(:empty){padding:9px 12px;background:var(--warn-bg);color:var(--warn);animation:lgShake .35s}
+.login-card .err.info:not(:empty){background:var(--accent-soft);color:var(--accent-dark);animation:none}
+.login-card .linkbtn{text-decoration:none;font-weight:600}
+.login-card .linkbtn:hover{text-decoration:underline}
+.lg-foot{font-size:12.5px;color:var(--muted);text-align:center}
+/* entrance */
+.lg-rise{opacity:0;animation:lgRise .9s cubic-bezier(.2,.75,.25,1) forwards;animation-delay:var(--d,0s)}
+@keyframes lgRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes lgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes lgSpin{to{transform:rotate(360deg)}}
+@keyframes lgPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes lgShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes lgBlink{0%,100%{box-shadow:0 0 0 4px rgba(143,224,176,.18)}50%{box-shadow:0 0 0 7px rgba(143,224,176,.05)}}
+@keyframes lgOrbA{to{transform:translate(-90px,120px) scale(1.12)}}
+@keyframes lgOrbB{to{transform:translate(120px,-80px) scale(1.15)}}
+@keyframes lgOrbC{to{transform:translate(-140px,-60px) scale(.9)}}
+@keyframes lgHop{0%{transform:none}40%{transform:translateY(-4px) scale(1.15)}100%{transform:none}}
+@keyframes lgOrbD{to{transform:translate(-80px,60px) scale(1.15)}}
+@keyframes lgOrbE{to{transform:translate(110px,-50px) scale(1.1)}}
+@keyframes lgOrbF{to{transform:translate(-60px,-90px) scale(.9)}}
+@keyframes lgShake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (min-width:861px) and (max-height:860px){.lg-side{padding:28px 56px 24px;gap:18px}.lg-emblem{width:116px;height:116px;margin-bottom:22px}.lg-points{margin-top:20px;gap:8px}.lg-points li{padding:9px 12px}.lg-hero h2{margin-bottom:12px}}
+@media (prefers-reduced-motion:reduce){#login *,#login *::before,#login *::after{animation:none!important;transition:none!important}.lg-rise{opacity:1}}
+@media (max-width:860px){
+  .lg-wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .lg-side{padding:22px 22px 70px;gap:18px;align-items:center;text-align:center}
+  .lg-brand{align-self:center;font-size:12px}
+  .lg-hero{margin:0}
+  .lg-emblem{width:92px;height:92px;margin:6px auto 20px}
+  .lg-emblem::before{inset:-22px}
+  .lg-emblem::after,.lg-emblem .ring{inset:-8px}
+  .lg-kicker{font-size:10.5px;margin-bottom:8px}
+  .lg-hero h2{font-size:27px;margin-bottom:8px}
+  .lg-hero p{font-size:14px;margin:0 auto}
+  .lg-points,.lg-note{display:none}
+  .lg-main{justify-content:flex-start;margin-top:-46px;padding:0 16px 28px}
+  .lg-orb.d{top:120px;left:40%}.lg-orb.e{top:260px;left:-80px}.lg-orb.f{top:380px;left:55%}
+  .login-card{padding:30px 22px 26px;border-radius:22px}
+
+  .login-card h1{font-size:23px}
+}
+.linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;font-size:13px}
+.more{position:relative}
+.more>summary{list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px;display:flex;flex-direction:column;gap:6px;min-width:230px;z-index:30}
+.more .menu .btn{text-align:left}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.role-pill{padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:11px;text-transform:uppercase}
+.auditbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:13px}
+.auditbar.ok{background:#eef6ef;border-color:#cfe3d2}
+.auditbar.pending{background:#fff8ec;border-color:#f0dcb5}
+.vmonth{border-top:1px solid var(--line);padding:10px 0}
+.vmonth h4{margin:0 0 4px;font-size:14px}
+.vfile{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 0}
+.vfile .nm{font-weight:600;flex:1 1 180px;word-break:break-word}
+.vtag{font-size:11px;padding:1px 7px;border-radius:999px;background:#edf3f9;color:var(--muted);white-space:nowrap}
+.vtag.auto{background:var(--accent-soft);color:var(--accent)}
+.vtag.pdf{background:#fbe9e7;color:#a23b2a}
+.vtag.docx{background:#e8eef9;color:#2b579a}
+.puser{display:grid;grid-template-columns:1fr 130px auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn.danger{color:#a23b1e;border-color:#f0c9bb}.btn.danger:hover{background:#fcefe9;border-color:#e3a58f}
+.puser .em{font-size:12px;color:var(--muted);word-break:break-all}
+.padd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+/* ---- phones ---- */
+@media (max-width:700px){
+  body{font-size:15px}
+  .topbar{position:static;padding:10px 12px;gap:8px}
+  .brand{width:100%}
+  main{padding:10px;gap:12px}
+  .card{padding:12px}
+  input.txt,select.txt,textarea.txt{font-size:16px}
+  .grid-exp.grid-head,.grid-rev.grid-head{display:none}
+  .grid-exp{grid-template-columns:1fr 1fr 1fr 34px;grid-template-areas:"date date amt del" "desc desc desc desc" "qty unit note note";border:1px solid var(--line);border-radius:10px;padding:8px;background:#f8fbfe;margin-bottom:8px}
+  .grid-exp>:nth-child(1){grid-area:date}.grid-exp>:nth-child(2){grid-area:qty}.grid-exp>:nth-child(3){grid-area:unit}.grid-exp>:nth-child(4){grid-area:desc}.grid-exp>:nth-child(5){grid-area:note}.grid-exp>:nth-child(6){grid-area:amt}.grid-exp>:nth-child(7){grid-area:del}
+  .grid-rev{grid-template-columns:26px 64px 84px 1fr 1fr;grid-template-areas:"chk day day amt amt" "chk desc desc desc desc" "chk note note note note" "chk qty unit cat cat";border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+  .grid-rev>:nth-child(1){grid-area:chk}.grid-rev>:nth-child(2){grid-area:day}.grid-rev>:nth-child(3){grid-area:qty}.grid-rev>:nth-child(4){grid-area:unit}.grid-rev>:nth-child(5){grid-area:desc}.grid-rev>:nth-child(6){grid-area:note}.grid-rev>:nth-child(7){grid-area:amt}.grid-rev>:nth-child(8){grid-area:cat}
+  .grid-in{grid-template-columns:1fr 110px 30px}
+  .preview-wrap{padding:8px}
+  .puser{grid-template-columns:1fr 1fr}
+  .padd{grid-template-columns:1fr}
+  .qtab{padding:8px 6px;font-size:13px}
+}
+/* ---- admin dashboard ---- */
+.viewswitch{display:flex;background:var(--accent-soft);border-radius:11px;padding:3px;gap:2px}
+.viewswitch button{border:0;background:none;padding:6px 13px;border-radius:8px;font-weight:600;color:var(--muted)}
+.viewswitch button.on{background:#fff;color:var(--accent-dark);box-shadow:0 1px 4px rgba(40,100,170,.18)}
+body.dash main,body.dash .rep-only{display:none!important}
+#adminView{max-width:1680px;margin:0 auto;padding:20px 22px}
+.dash-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dash-head h2{margin:0 0 2px;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(40,100,170,.05)}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:24px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat .s{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;align-items:start}
+.flash{animation:rowFlash 1.6s ease}
+@keyframes rowFlash{0%,60%{background:#fff4c2;box-shadow:0 0 0 4px #fff4c2;border-radius:8px}100%{background:none;box-shadow:none}}
+.mtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.mtable th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line)}
+.mtable td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mtable td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mtable td.act{text-align:right;white-space:nowrap}
+.mtable tr:hover td{background:#f7fbff}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.ok{background:#e6f4ea;color:#2f6b3a}.pill.wait{background:#fff3dc;color:#8a5a00}.pill.chg{background:#fcefe9;color:#9a3b1c}
+.dperson{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dperson:last-of-type{border-bottom:0}
+.role-pill.off{background:#f1f1f1;color:#888}
+.pwline{font-size:12px;margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted)}
+.pwv{font-family:ui-monospace,Consolas,monospace;color:var(--ink);background:#f1f6fc;border-radius:6px;padding:1px 7px;letter-spacing:.04em}
+.pwbtn{border:0;background:none;color:var(--accent);font-weight:600;font-size:12px;padding:0;text-decoration:underline}
+@media (max-width:1000px){.dash-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){
+  #adminView{padding:12px 10px}
+  .dash-head h2{font-size:19px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:11px 12px}.stat .v{font-size:18px}
+  .mtable thead{display:none}
+  .mtable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .mtable td{border:0;padding:0}
+  .mtable td.n{text-align:left}
+  .mtable td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted)}
+  .mtable td.act{grid-column:1/-1;text-align:left}
+  .viewswitch button{padding:6px 10px}
+}
+/* ---- treasurer & auditor work ---- */
+#todoBar:empty,#rcptCard:empty{display:none}
+.todo{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(40,100,170,.05)}
+.todo h4{margin:0 0 4px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.todo .ti{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 0;border-top:1px dashed var(--line);font-size:13px}
+.todo h4+.ti{border-top:0}
+.todo .ti span{flex:1;min-width:180px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e8553b;color:#fff;font-size:11px;font-weight:700}
+.exmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-1px 0 9px;padding-left:4px;font-size:12px}
+.exmeta:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#f6faff;border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.chip{cursor:pointer}
+.chip.ok{background:#e9f6ec;border-color:#bfe3c8;color:#2f6b3a}
+.chip.q,.chip.req{background:#fff4dc;border-color:#f3d79a;color:#8a5a00}
+.chip.chg{background:#fcefe9;border-color:#f0c9bb;color:#9a3b1c}
+.chip.no{background:#f1f1f1;border-color:#e2e2e2;color:#777}
+.chip.wrap{white-space:normal}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 8px;font-size:12px;color:var(--accent-dark);font-weight:600}
+.mini:hover{border-color:#a9c6e6;background:#f6faff}
+.rhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rhead h3{margin:0 auto 0 0}
+.rlist{display:grid;gap:8px;margin-top:10px}
+.ritem{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fbfdff;cursor:pointer;text-align:left;width:100%}
+.ritem:hover{border-color:#a9c6e6}
+.ritem .ric{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;font-size:19px}
+.ritem b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ritem small{color:var(--muted);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rview{display:grid;gap:12px}
+.rview .media{background:#eef3f9;border-radius:12px;min-height:140px;display:grid;place-items:center;overflow:auto;max-height:52vh}
+.rview .media img{max-width:100%;display:block}
+.rview .media iframe{width:100%;height:52vh;border:0;background:#fff}
+.rview textarea,.rview select{width:100%}
+.msg{background:#f4f8fc;border-radius:12px;padding:8px 12px;font-size:13px}
+.msg .by{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.ractions{display:flex;flex-wrap:wrap;gap:8px}
+.hist{display:grid;gap:10px}
+.hent{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hent.mine{background:#fbfdff}
+.hent .hh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;margin-bottom:6px}
+.hent ul{margin:0;padding-left:18px;font-size:12.5px;color:#30506f}
+.hent li{margin:2px 0}
+.news{display:block;margin-top:4px;color:var(--accent-dark);font-weight:600}
+.news:empty{display:none}
+#paperView{position:fixed;inset:0;z-index:90;background:#2b3a4c;display:flex;flex-direction:column}
+.pvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#1d2938;color:#fff}
+.pvbar b{margin-right:auto;font-size:14px}
+.pvbar .btn{background:#2c3d52;border-color:#3d526b;color:#fff}
+.pvbar .btn.primary{background:var(--accent);border-color:var(--accent)}
+#pvZoomTxt{min-width:46px;text-align:center;font-size:13px}
+#pvScroll{flex:1;overflow:auto;padding:16px 8px;-webkit-overflow-scrolling:touch}
+#pvPages{margin:0 auto;width:max-content}
+#pvPages .page{margin:0 auto 16px;outline:none!important}
+@media print{
+  @page{size:letter;margin:0}
+  body{background:#fff}
+  .topbar,.left,.preview-head,#login,#adminView,#paperView{display:none!important}
+  body.dash main{display:block!important}
+  main{display:block;padding:0}
+  .preview-wrap{position:static;max-height:none;overflow:visible;background:none;padding:0}
+  .pages{zoom:1!important}
+  .page{box-shadow:none;margin:0;page-break-after:always;outline:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><img class="brand-logo" src="logo.png" alt="Church of Christ logo"><div><span id="brandName">Church Report</span><small>Monthly Statement of Cash Flow</small></div></div>
+  <div class="viewswitch" id="viewSwitch" data-need="admin"><button data-view="dash">Dashboard</button><button data-view="reports">Reports</button></div>
+  <div class="monthpick rep-only">
+    <select id="selMonth" aria-label="Month"></select>
+    <input id="selYear" type="number" min="2000" max="2100" aria-label="Year">
+  </div>
+  <span class="status" id="status"></span>
+  <button class="btn rep-only" data-paper>View paper</button>
+  <button class="btn primary rep-only" id="btnDocx">Download Word</button>
+  <button class="btn" id="btnVault">Vault</button>
+  <details class="more" id="more"><summary class="btn">☰ More</summary><div class="menu">
+    <div class="who" id="who"></div>
+    <button class="btn" id="btnPrint">Print / PDF</button>
+    <button class="btn" id="btnSettings" data-need="manage">Settings</button>
+    <button class="btn" id="btnPeople" data-need="admin">People &amp; logins</button>
+    <button class="btn" id="btnBackup" data-need="admin" title="Save all months to a backup file">Backup file</button>
+    <button class="btn" id="btnRestore" data-need="admin" title="Load a backup file">Restore backup file</button>
+    <button class="btn" id="btnPw">Change my password</button>
+    <button class="btn" id="btnSignOut">Sign out</button>
+  </div></details>
+  <input type="file" id="fileRestore" accept=".json" hidden>
+</div>
+
+<section id="adminView" hidden></section>
+<main>
+  <div class="left">
+    <div id="todoBar"></div>
+    <div id="auditBar"></div>
+    <div id="rcptCard"></div>
+    <div class="tabs" id="secTabs"></div>
+    <div id="form"></div>
+
+    <div class="card" id="quick" data-need="edit">
+      <div class="qtabs">
+        <button class="qtab on" data-q="scan">Scan photo</button>
+        <button class="qtab" data-q="paste">Paste text</button>
+        <button class="qtab" data-q="import" data-need="manage">Import old Word report</button>
+      </div>
+
+      <div data-qp="scan">
+        <div class="drop" id="drop">
+          <div><strong>Drop a photo here</strong> or <label style="color:var(--accent);text-decoration:underline;cursor:pointer">choose an image<input type="file" id="fileImg" accept="image/*" hidden></label></div>
+          <div class="muted">A receipt, a list of expenses, or a page from the logbook. Clear printed text works best; check handwriting carefully.</div>
+          <div id="imgPrev"></div>
+        </div>
+        <div class="progress" id="ocrProg"><div></div></div>
+        <div class="muted" id="ocrMsg" style="margin-top:6px"></div>
+      </div>
+
+      <div data-qp="paste" hidden>
+        <textarea class="txt" id="pasteText" rows="6" placeholder="One item per line, for example:
+10/03 Community Cups 790
+10/07 Rental, Water, Elec. 5,000.00
+Certificate Ordination 139"></textarea>
+        <div class="row-actions"><button class="btn" id="btnParse">Read lines</button><span class="muted">Text copied from Excel, Notes or Messenger works.</span></div>
+      </div>
+
+      <div data-qp="import" hidden>
+        <p class="muted" style="margin-top:0">Choose one or more of your existing monthly .docx reports. Each one is read into its own month (tithes, expenses, opening balance), so past months and carry-over balances are filled in.</p>
+        <input type="file" id="fileDocx" accept=".docx" multiple>
+        <div id="importMsg"></div>
+      </div>
+
+      <div class="review" id="review"></div>
+    </div>
+  </div>
+
+  <div class="preview-wrap">
+    <div class="preview-head"><span><strong id="pvLabel" style="color:var(--ink)"></strong> · preview of the Word file</span><span><span id="pageCount"></span> <button class="btn small" data-paper>Full screen</button></span></div>
+    <div class="pages" id="pages"></div>
+  </div>
+</main>
+
+<datalist id="units"></datalist>
+<dialog id="dlgSettings">
+  <div class="dlg-body" id="settingsBody"></div>
+  <div class="dlg-foot"><button class="btn" id="setCancel">Cancel</button><button class="btn primary" id="setSave">Save settings</button></div>
+</dialog>
+<dialog id="dlgVault"><div class="dlg-body" id="vaultBody"></div><div class="dlg-foot"><button class="btn" id="vaultClose">Close</button></div></dialog>
+<dialog id="dlgPw" style="width:min(420px,94vw)"><div class="dlg-body" id="pwBody"></div><div class="dlg-foot"><button class="btn" id="pwCancel">Cancel</button><button class="btn primary" id="pwSave">Change password</button></div></dialog>
+<dialog id="dlgAct" style="width:min(700px,96vw)"><div class="dlg-body" id="actBody"></div><div class="dlg-foot"><button class="btn" id="actClose">Close</button></div></dialog>
+<dialog id="dlgHist" style="width:min(640px,96vw)"><div class="dlg-body" id="histBody"></div><div class="dlg-foot"><button class="btn" id="histClose">Close</button></div></dialog>
+<dialog id="dlgRcpt" style="width:min(640px,96vw)"><div class="dlg-body" id="rcBody"></div><div class="dlg-foot" id="rcFoot"></div></dialog>
+<input type="file" id="fileRcpt" accept="image/*,application/pdf" hidden>
+<div id="paperView" hidden><div class="pvbar"><b id="pvTitle"></b><button class="btn" id="pvMinus" aria-label="Smaller">−</button><span id="pvZoomTxt"></span><button class="btn" id="pvPlus" aria-label="Bigger">+</button><button class="btn" id="pvFit">Fit</button><button class="btn primary" id="pvWord">Download Word</button><button class="btn" id="pvClose">Close ✕</button></div><div id="pvScroll"><div id="pvPages"></div></div></div>
+<dialog id="dlgPeople"><div class="dlg-body" id="peopleBody"></div><div class="dlg-foot"><button class="btn" id="peopleClose">Close</button></div></dialog>
+<div id="login"><div class="lg-wrap">
+  <aside class="lg-side">
+    <span class="lg-orb a"></span><span class="lg-orb b"></span><span class="lg-orb c"></span>
+    <div class="lg-brand lg-rise" style="--d:.05s"><span class="dot"></span>Church of Christ at Rotonda Compostela</div>
+    <div class="lg-hero">
+      <div class="lg-emblem lg-rise" style="--d:.15s"><span class="ring"></span><img class="lg-logo" src="logo.png" alt="Church of Christ, Compostela, Cebu logo"></div>
+      <div class="lg-kicker lg-rise" style="--d:.3s">Church finance portal</div>
+      <h2 class="lg-rise" style="--d:.4s">Monthly Statement<br>of <em>Cash Flow</em></h2>
+    
+    </div>
+    <div class="lg-note lg-rise" style="--d:.95s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only people added by the admin can sign in.</div>
+  </aside>
+  <div class="lg-main"><span class="lg-orb d"></span><span class="lg-orb e"></span><span class="lg-orb f"></span><div class="login-card lg-rise" style="--d:.2s" id="loginCard"><div class="muted">Loading…</div></div><div class="lg-foot lg-rise" style="--d:.5s">Trouble signing in? Ask the church admin.</div></div>
+</div></div>
+
+<!-- ===================== CORE (no browser UI; also testable in Node) ===================== -->
+<script id="core">
+const MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+function parseNum(s){if(typeof s==='number')return round2(s);const t=String(s==null?'':s).replace(/[^\d.\-]/g,'');const n=parseFloat(t);return isNaN(n)?0:round2(n);}
+function fmt(n){return round2(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function sumBy(a){return round2((a||[]).reduce((t,x)=>t+(Number(x.amount)||0),0));}
+function calc(sec){const cashIn=sumBy(sec.cashIn),totalIn=round2((Number(sec.opening)||0)+cashIn),exp=sumBy(sec.expenses);return{cashIn,totalIn,exp,closing:round2(totalIn-exp)};}
+function endLabel(y,m){const d=new Date(y,m+1,0);return MONTHS[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
+const DEFAULT_UNITS=[['kilos','kl'],['grams','g'],['pieces','pcs'],['packs','pk'],['boxes','bx'],['gallons','gal'],['liters','L'],['sacks','sk'],['bottles','btl'],['sets','set'],['rolls','rl'],['meters','m'],['dozen','doz'],['trays','tr'],['bags','bg'],['cans','can'],['reams','rm']].map(([name,abbr])=>({name,abbr}));
+const UNIT_ALIASES={kilo:'kilos',kilos:'kilos',kg:'kilos',kgs:'kilos',kl:'kilos',kls:'kilos',gram:'grams',grams:'grams',pc:'pieces',pcs:'pieces',piece:'pieces',pieces:'pieces',pack:'packs',packs:'packs',pk:'packs',box:'boxes',boxes:'boxes',bx:'boxes',gallon:'gallons',gallons:'gallons',gal:'gallons',gals:'gallons',liter:'liters',liters:'liters',litre:'liters',litres:'liters',ltr:'liters',ltrs:'liters',sack:'sacks',sacks:'sacks',bottle:'bottles',bottles:'bottles',btl:'bottles',set:'sets',sets:'sets',roll:'rolls',rolls:'rolls',meter:'meters',meters:'meters',mtr:'meters',mtrs:'meters',dozen:'dozen',dozens:'dozen',doz:'dozen',tray:'trays',trays:'trays',bag:'bags',bags:'bags',can:'cans',cans:'cans',ream:'reams',reams:'reams'};
+function unitFull(u){const k=String(u||'').trim().toLowerCase().replace(/\.$/,'');return UNIT_ALIASES[k]||String(u||'').trim();}
+function unitAbbr(u,units){if(!u)return '';const full=unitFull(u).toLowerCase();const f=(units&&units.length?units:DEFAULT_UNITS).find(x=>String(x.name).trim().toLowerCase()===full);return f&&f.abbr?f.abbr:String(u).trim();}
+// on paper the unit is printed short (kilos -> kl)
+function qtyText(x,units){return [x.qty,unitAbbr(x.unit,units)].filter(v=>v!=null&&String(v).trim()!=='').join(' ');}
+// rough printed width in twips (1/1440 in) of text in Calibri at half-point size sz
+function noteText(x){const n=String(x.note||'').trim().replace(/^\((.*)\)$/,'$1').trim();return n?'('+n+')':'';}
+function textW(str,sz){let w=0;for(const ch of String(str||'')){
+  if('ilI.,:;|!\''.includes(ch))w+=55;else if('fjrt()-/[]'.includes(ch))w+=75;else if(ch===' ')w+=50;
+  else if(/[0-9]/.test(ch))w+=112;else if('mwMW'.includes(ch))w+=175;else if(/[A-Z]/.test(ch))w+=135;else w+=105;}
+  return Math.round(w*(sz||22)/22);}
+// Columns are worked out from every expense on every included page, so Main and Youth line up the same.
+function expenseLayout(rep,units){
+  const ex=[];(rep.sections||[]).forEach(s=>{if(s.include!==false)(s.expenses||[]).forEach(x=>{if(x.desc||x.amount)ex.push(x);});});
+  const mx=f=>ex.reduce((m,x)=>Math.max(m,f(x)),0);
+  const qW=mx(x=>textW(qtyText(x,units),22)),aW=Math.max(700,mx(x=>textW(fmt(x.amount),22)));
+  // description line = description + one space + (reason) in smaller letters
+  const lineW=mx(x=>textW(x.desc,22)+(noteText(x)?50+textW(noteText(x),16):0));
+  const L={date:1050,hasQ:qW>0};
+  L.qtyR=2215+qW;                                    // "25 kl", "5 kl", "3 pcs" all END here (right-aligned), so the last letters line up
+  L.desc=L.hasQ?L.qtyR+170:2215;                     // small gap after the unit
+  const textEnd=L.desc+lineW;
+  L.amt=Math.min(9900,Math.max(9045,textEnd+500+aW)); // always a good space before the amount
+  L.fits=textEnd+250+aW<=L.amt;
+  L.indRight=Math.max(0,10800-(L.amt+575));
+  L.total=L.amt+115;
+  return L;
+}
+function shortDate(iso){if(!iso)return '';const p=iso.split('-');return p[1]+'/'+p[2]+'/'+p[0].slice(2);}
+function xesc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ---------- reading lines of text (OCR, paste, old reports) ---------- */
+const AMOUNT_RE=/(-?\d{1,3}(?:,\s?\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*(?:php|ph|p|₱)?\.?\s*$/i;
+const QTY_RE=/^(\d+(?:\.\d+)?)\s*(kilos?|kgs?|kls?|grams?|pcs?\.?|pieces?|packs?|pk|boxe?s?|bx|btl|gallons?|gals?|liters?|ltrs?|sacks?|bottles?|dozens?|doz|sets?|rolls?|meters?|mtrs?|cans?|trays?|reams?|bags?|units?)(?=\s|$)\.?\s*/i;
+function toIso(mo,da,yr,yearHint){mo=+mo;da=+da;if(!(mo>=1&&mo<=12&&da>=1&&da<=31))return '';let y=yr?+yr:(yearHint||new Date().getFullYear());if(y<100)y+=2000;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0');}
+function splitLine(line,yearHint){
+  let l=String(line).replace(/ /g,' ').replace(/[₱]/g,' ').trim();
+  if(!l)return null;
+  const m=l.match(AMOUNT_RE);if(!m)return null;
+  const amount=parseNum(m[1]);let rest=l.slice(0,m.index).trim();
+  let date='';const d=rest.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2,4}))?(?=\s|$|[^\d])/);
+  if(d){date=toIso(d[1],d[2],d[3],yearHint);if(date)rest=rest.slice(d[0].length);}
+  const desc=rest.replace(/\s+/g,' ').replace(/^[\s\-–:.=|]+|(?:[\s\-–:=|]|\.{2,})+$/g,'').replace(/\s+(php|p)\.?$/i,'').trim();
+  if(!desc&&!date)return null;
+  let qty='',unit='',d2=desc;const qm=d2.match(QTY_RE);
+  if(qm&&qm[0].length<d2.length){qty=qm[1];unit=unitFull(qm[2]);d2=d2.slice(qm[0].length).trim();}
+  let note='';const nm=d2.match(/^(.*\S)\s*\(([^()]+)\)$/);if(nm){d2=nm[1].trim();note=nm[2].trim();}
+  return {date,qty,unit,desc:d2,note,amount};
+}
+function parseLines(text,yearHint){
+  const out=[];
+  for(const raw of String(text).split(/\r?\n/)){
+    const r=splitLine(raw,yearHint);if(!r)continue;
+    r.checked=!/\b(total|balance|cash on hand|change|vat|subtotal|tax|amount due|cash)\b/i.test(r.desc);
+    out.push(r);
+  }
+  return out;
+}
+function parseReportParagraphs(paras){
+  const L=paras.map(s=>String(s).replace(/ /g,' '));
+  const starts=[];L.forEach((l,i)=>{if(/STATEMENT OF CASH FLOW/i.test(l))starts.push(i);});
+  const res={y:null,m:null,church:'',sections:[]};
+  starts.forEach((st,k)=>{
+    const end=k+1<starts.length?starts[k+1]-1:L.length;
+    const seg=L.slice(st,end);
+    if(!res.church&&st>0)res.church=L[st-1].trim();
+    const sec={title:'',opening:0,cashIn:[],expenses:[],reported:{}};
+    let mode=null,seenOpening=false;
+    for(const raw of seg){
+      const line=raw.trim();if(!line)continue;const U=line.toUpperCase();
+      const mo=U.match(/MONTH OF\s+([A-Z]+)\s+(\d{4})/);
+      if(mo){const mi=MONTHS.indexOf(mo[1]);if(mi>=0&&res.m==null){res.m=mi;res.y=+mo[2];}continue;}
+      if(/STATEMENT OF CASH FLOW/.test(U))continue;
+      if(/^PREPARED BY/.test(U))break;
+      const amt=()=>{const m=line.match(AMOUNT_RE);return m?parseNum(m[1]):0;};
+      if(/^CASH ON HAND/.test(U)){if(!seenOpening){sec.opening=amt();seenOpening=true;}else if(sec.reported.closing==null)sec.reported.closing=amt();mode=null;continue;}
+      if(/^ADD:?\s*CASH[\s-]*IN/.test(U)){mode='in';continue;}
+      if(/^TOTAL CASH[\s-]*IN/.test(U)){sec.reported.totalIn=amt();mode=null;continue;}
+      if(/^LESS/.test(U)){mode='exp';continue;}
+      if(/^TOTAL EXPENSES/.test(U)){sec.reported.totalExp=amt();mode=null;continue;}
+      if(/^NO EXPENSES/.test(U))continue;
+      if(mode==='in'){const r=splitLine(line,res.y);if(r)sec.cashIn.push({label:r.desc||'TITHES & OFFERING',amount:r.amount});}
+      else if(mode==='exp'){const r=splitLine(line,res.y);if(r)sec.expenses.push({date:r.date,qty:r.qty,unit:r.unit,desc:r.desc,note:r.note,amount:r.amount});}
+      else if(!seenOpening)sec.title=line;
+    }
+    res.sections.push(sec);
+  });
+  return res;
+}
+
+/* ---------- tiny ZIP writer / reader (no internet needed) ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder();const parts=[];const central=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const f of files){
+    const name=enc.encode(f.name);const data=typeof f.data==='string'?enc.encode(f.data):f.data;const crc=crc32(data);
+    const common=[...u16(20),...u16(0),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+    const local=new Uint8Array([...u32(0x04034b50),...common]);
+    parts.push(local,name,data);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...common,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=local.length+name.length+data.length;
+  }
+  const cdSize=central.reduce((t,a)=>t+a.length,0);
+  const endRec=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  const all=[...parts,...central,endRec];const out=new Uint8Array(all.reduce((t,a)=>t+a.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length;}return out;
+}
+async function unzipEntry(bytes,wanted){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let e=bytes.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Not a valid .docx file');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const dec=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(bytes.subarray(p+46,p+46+nl));
+    if(name===wanted){
+      const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);const data=bytes.subarray(start,start+csize);
+      if(method===0)return dec.decode(data);
+      const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return dec.decode(await new Response(stream).arrayBuffer());
+    }
+    p+=46+nl+xl+cl;
+  }
+  throw new Error(wanted+' not found in file');
+}
+function docxParagraphs(xml){
+  const body=xml.split(/<w:body>/)[1]||xml;const un=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  return (body.match(/<w:p[ >][\s\S]*?<\/w:p>/g)||[]).map(p=>[...p.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>/g)].map(m=>m[0]==='<w:tab/>'?'\t':un(m[1])).join(''));
+}
+async function readDocxReport(bytes){return parseReportParagraphs(docxParagraphs(await unzipEntry(bytes,'word/document.xml')));}
+
+/* ---------- Word (.docx) builder that follows the church's format ---------- */
+function buildDocumentXml(rep,st){
+  const W=10800; // text width in twips (8.5in page, 0.5in margins)
+  const rpr=o=>{const f=o.font||'Arial',sz=o.sz||24;return '<w:rPr><w:rFonts w:ascii="'+xesc(f)+'" w:hAnsi="'+xesc(f)+'" w:eastAsia="'+xesc(f)+'" w:cs="'+xesc(f)+'"/>'+(o.b?'<w:b/><w:bCs/>':'')+'<w:noProof/>'+(o.color?'<w:color w:val="'+o.color+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/></w:rPr>';};
+  const r=(text,o={})=>String(text).split('\t').map((t,i)=>(i?'<w:r>'+rpr(o)+'<w:tab/></w:r>':'')+(t?'<w:r>'+rpr(o)+'<w:t xml:space="preserve">'+xesc(t)+'</w:t></w:r>':'')).join('');
+  const p=(runs,o={})=>{let x='';
+    if(o.keepNext)x+='<w:keepNext/>';
+    if(o.pageBreak)x+='<w:pageBreakBefore/>';
+    if(o.border)x+='<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>';
+    if(o.shade)x+='<w:shd w:val="clear" w:color="auto" w:fill="000000"/>';
+    if(o.tabs)x+='<w:tabs>'+o.tabs.map(([v,pos])=>'<w:tab w:val="'+v+'" w:pos="'+pos+'"/>').join('')+'</w:tabs>';
+    x+='<w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:adjustRightInd w:val="0"/><w:snapToGrid w:val="0"/>';
+    x+='<w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'" w:line="240" w:lineRule="auto"/>';
+    if(o.ind)x+='<w:ind w:left="'+(o.ind[0]||0)+'" w:right="'+(o.ind[1]||0)+'"/>';
+    x+='<w:jc w:val="left"/>';
+    return '<w:p><w:pPr>'+x+'</w:pPr>'+runs+'</w:p>';};
+  const WHITE={color:'FFFFFF',sz:28};
+  const bar=(label,note,amount,o={})=>p(r(label,WHITE)+(note?r('('+note+')',{color:'FFFFFF',sz:18}):'')+r('\t'+(o.peso?'₱':'')+fmt(amount),WHITE),Object.assign({shade:true,tabs:[['right',W]],after:120},o));
+  const y=rep.y,m=rep.m,prevEnd=endLabel(y,m-1),curEnd=endLabel(y,m);
+  const church=(st.church||'').toUpperCase(),hf=st.headerFont||'Cambria';
+  let body='',first=true;const LY=expenseLayout(rep,st.units);
+  for(const sec of rep.sections){
+    if(sec.include===false)continue;
+    const c=calc(sec);
+    body+=p(r(church,{font:hf,b:true,sz:28}),{pageBreak:!first});first=false;
+    body+=p(r('STATEMENT OF CASH FLOW',{font:hf,b:true,sz:28}));
+    body+=p(r('MONTH OF '+MONTHS[m]+' '+y,{font:hf,b:true,sz:28}),{after:240});
+    if(sec.title)body+=p(r(sec.title.toUpperCase(),{font:hf,b:true,sz:28}),{after:200});
+    body+=bar('CASH ON HAND '+prevEnd,'',sec.opening,{after:160});
+    body+=p(r('ADD: CASH IN',{font:'Calibri',sz:20}),{after:40});
+    const ins=(sec.cashIn||[]).filter(x=>x.label||x.amount);
+    (ins.length?ins:[{label:'TITHES & OFFERING',amount:0}]).forEach(x=>{body+=p(r((x.label||'').toUpperCase()+'\t'+fmt(x.amount)),{ind:[720,0],tabs:[['right',8260]],after:60});});
+    body+=bar('TOTAL CASH-IN '+curEnd+' ','PLUS CASH ON HAND',c.totalIn,{before:100,after:160});
+    body+=p(r('LESS: EXPENSES/ DISBURSEMENT'),{after:80,keepNext:true});
+    const ex=(sec.expenses||[]).filter(x=>x.desc||x.amount);
+    if(ex.length){
+      ex.forEach((x,i)=>{const C={font:'Calibri',sz:22};
+        const tabs=[['left',LY.date]];if(LY.hasQ)tabs.push(['right',LY.qtyR]);tabs.push(['left',LY.desc],['right',LY.amt]);
+        const nt=noteText(x);
+        const runs=r('\t'+shortDate(x.date)+(LY.hasQ?'\t'+qtyText(x,st.units):'')+'\t'+(x.desc||''),C)+(nt?r(' ',C)+r(nt,{font:'Calibri',sz:16}):'')+r('\t'+fmt(x.amount),C);
+        body+=p(runs,{ind:[790,LY.indRight],tabs,border:i===ex.length-1,after:i===ex.length-1?60:0,keepNext:i>=ex.length-2});});
+      body+=p(r('TOTAL EXPENSES\t'+fmt(c.exp),{b:true}),{ind:[720,0],tabs:[['right',LY.total]],before:160,after:120,keepNext:true});
+    }else{
+      body+=p(r('NO EXPENSES'),{ind:[720,0],after:160,keepNext:true});
+    }
+    body+=bar('CASH ON HAND '+curEnd+' ',sec.closingNote||'CASH ON HAND MINUS EXPENSES',c.closing,{after:120,keepNext:true,peso:true});
+    body+=p(r('PREPARED BY:\tAUDITED BY:',{sz:22}),{tabs:[['left',5140]],before:1300,keepNext:true});
+    const sg=rep.signers||st,pr=sg.prepared||[],au=sg.audited||[],n=Math.max(pr.length,au.length);
+    for(let i=0;i<n;i++){const a=pr[i]||{},b=au[i]||{};const tabs=[['center',3270],['center',8350]];
+      body+=p(r('\t'+(a.name||'')+'\t'+(b.name||''),{sz:22}),{tabs,before:i?900:620,keepNext:true});
+      body+=p(r('\t'+(a.title||'')+'\t'+(b.title||''),{sz:22}),{tabs,keepNext:i<n-1});}
+  }
+  if(!body)body=p(r('(No pages selected)'));
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+'<w:sectPr><w:pgSz w:w="12240" w:h="15840" w:code="1"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="708"/></w:sectPr></w:body></w:document>';
+}
+function buildDocx(rep,st){
+  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/></Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  const drels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/></Relationships>';
+  const W_NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const settingsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings '+W_NS+'><w:zoom w:percent="100"/><w:proofState w:spelling="clean" w:grammar="clean"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/><w:compatSetting w:name="overrideTableStyleFontSizeAndJustification" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="enableOpenTypeFeatures" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/><w:compatSetting w:name="doNotFlipMirrorIndents" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/></w:compat></w:settings>';
+  const font=(n,pan,fam,pitch)=>'<w:font w:name="'+xesc(n)+'"><w:panose1 w:val="'+pan+'"/><w:charset w:val="00"/><w:family w:val="'+fam+'"/><w:pitch w:val="'+pitch+'"/></w:font>';
+  const hf=(st&&st.headerFont)||'Cambria';
+  const fontsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts '+W_NS+'>'+font('Arial','020B0604020202020204','swiss','variable')+font('Calibri','020F0502020204030204','swiss','variable')+font('Cambria','02040503050406030204','roman','variable')+(['Arial','Calibri','Cambria'].includes(hf)?'':font(hf,'02040503050406030204','roman','variable'))+'</w:fonts>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-PH" w:eastAsia="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
+  return zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'word/_rels/document.xml.rels',data:drels},{name:'word/styles.xml',data:styles},{name:'word/settings.xml',data:settingsXml},{name:'word/fontTable.xml',data:fontsXml},{name:'word/document.xml',data:buildDocumentXml(rep,st)}]);
+}
+</script>
+
+<!-- ===================== APP (screen) ===================== -->
+<script>
+const DEFAULT_SETTINGS={
+  church:'ROTONDA CHURCH OF CHRIST',
+  headerFont:'Cambria',
+  prepared:[{name:'SIS ANTONIETA OTADOY',title:'TREASURER'}],
+  audited:[{name:'SIS. MARILYN J. ESCOTO',title:'AUDITOR'},{name:'SIS CHRISTINE O. MALLARI',title:'AUDITOR'}],
+  units:DEFAULT_UNITS,
+  sections:[{key:'general',title:'',closingNote:'CASH ON HAND MINUS EXPENSES',label:'General Fund'},{key:'youth',title:'YOUTH OFFERING',closingNote:'CASH IN MINUS EXPENSES',label:'Youth Offering'}]
+};
+const $=s=>document.querySelector(s);
+const esc=xesc;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const titleCase=s=>s.charAt(0)+s.slice(1).toLowerCase();
+const key=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const prevYM=(y,m)=>m===0?[y-1,11]:[y,m-1];
+const nextYM=(y,m)=>m===11?[y+1,0]:[y,m+1];
+
+let settings=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+let db={};   // filled from the cloud after signing in
+/* who may do what (window.ME is set after sign-in) */
+/* the treasurer (and admin) start new months and keep the settings;
+   once a month exists, the auditors may edit it too, and every change is recorded with who made it */
+const canManage=()=>!!(window.ME&&(ME.role==='admin'||ME.role==='treasurer'));
+const canEdit=()=>!!(window.ME&&(canManage()||(ME.role==='auditor'&&report&&db[key(report.y,report.m)])));
+const ROLE_NAME={admin:'Admin',treasurer:'Treasurer',auditor:'Auditor'};
+/* names on shared records: anything done by an admin shows as "Admin" (older records are covered by role or user id) */
+window.ADMIN_UIDS=new Set();window.ADMIN_NAMES=new Set();
+function pub(name,role,uid){return role==='admin'||(uid&&ADMIN_UIDS.has(uid))||(name&&ADMIN_NAMES.has(String(name).trim().toLowerCase()))?'Admin':(name||'');}
+function pubR(name,role,uid){const n=pub(name,role,uid);return n==='Admin'?n:n+(role?' ('+(ROLE_NAME[role]||role)+')':'');}
+const expSig=x=>[x.date||'',String(x.desc||'').trim(),round2(x.amount)].join('|');
+/* what changed between two versions of a month, in words */
+function diffReports(a,b){
+  const out=[];if(!a){out.push({k:'create',t:'note',l:'Started the report'});return out;}
+  const money=v=>fmt(v||0);
+  (b.sections||[]).forEach(s=>{const o=(a.sections||[]).find(x=>x.key===s.key);if(!o)return;const sl=secLabel(s);
+    if((o.include!==false)!==(s.include!==false))out.push({k:s.key+':inc',t:'set',l:sl+' page in the report',f:o.include!==false?'yes':'no',to:s.include!==false?'yes':'no'});
+    if(round2(o.opening)!==round2(s.opening))out.push({k:s.key+':open',t:'set',l:sl+': cash on hand at the start',f:money(o.opening),to:money(s.opening)});
+    const rows=(oa,na,kind,name,fields)=>{oa=oa||[];na=na||[];const om=new Map(oa.map(x=>[x.id,x])),nm=new Map(na.map(x=>[x.id,x]));
+      na.forEach(x=>{const rk=s.key+':'+x.id,rl=sl+': '+kind+' “'+name(x)+'” '+money(x.amount),p=om.get(x.id);
+        if(!p){out.push({k:rk,rk,t:'add',l:rl});return;}
+        fields.forEach(([f,lab,fm])=>{const pv=fm?fm(p[f]):String(p[f]==null?'':p[f]).trim(),nv=fm?fm(x[f]):String(x[f]==null?'':x[f]).trim();
+          if(pv!==nv)out.push({k:rk+':'+f,rk,rl,t:'set',l:sl+': '+kind+' “'+name(x)+'” '+lab,f:pv||'(blank)',to:nv||'(blank)'});});});
+      oa.forEach(p=>{if(!nm.has(p.id))out.push({k:s.key+':'+p.id,rk:s.key+':'+p.id,t:'del',l:sl+': '+kind+' “'+name(p)+'” '+money(p.amount)});});};
+    rows(o.cashIn,s.cashIn,'cash-in',x=>x.label||'(no name)',[['label','name'],['amount','amount',money]]);
+    rows(o.expenses,s.expenses,'expense',x=>x.desc||'(no description)',[['date','date',v=>v?shortDate(v):''],['qty','qty'],['unit','unit'],['desc','description'],['note','reason'],['amount','amount',money]]);
+  });
+  if(JSON.stringify(a.signers||null)!==JSON.stringify(b.signers||null))out.push({k:'signers',t:'note',l:'Changed the signature names'});
+  return out;
+}
+const canAudit=()=>!!(window.ME&&(ME.role==='admin'||ME.role==='auditor'));
+const isAdmin=()=>!!(window.ME&&ME.role==='admin');
+let report,activeSec=0,review=[],reviewSource='';
+
+function newSection(s,prev){
+  const ps=prev&&prev.sections.find(x=>x.key===s.key);
+  return {key:s.key,title:s.title,closingNote:s.closingNote,include:ps?ps.include!==false:true,opening:ps?calc(ps).closing:0,openingAuto:!!ps,cashIn:[{id:uid(),label:'TITHES & OFFERING',amount:0}],expenses:[]};
+}
+function defaultSigners(){return {prepared:JSON.parse(JSON.stringify(settings.prepared||[])),audited:JSON.parse(JSON.stringify(settings.audited||[]))};}
+function newReport(y,m){const [py,pm]=prevYM(y,m);const prev=db[key(py,pm)];return {y,m,signers:defaultSigners(),sections:settings.sections.map(s=>newSection(s,prev))};}
+function openMonth(y,m){
+  report=db[key(y,m)]?JSON.parse(JSON.stringify(db[key(y,m)])):newReport(y,m);
+  if(!report.signers)report.signers=defaultSigners();
+  // keep carried-over openings fresh
+  const [py,pm]=prevYM(y,m),prev=db[key(py,pm)];
+  report.sections.forEach(s=>{if(s.openingAuto&&prev){const ps=prev.sections.find(x=>x.key===s.key);if(ps)s.opening=calc(ps).closing;}});
+  $('#selMonth').value=m;$('#selYear').value=y;
+  activeSec=Math.min(activeSec,report.sections.length-1);
+  renderAll();
+}
+let saveTimer;
+function save(){
+  const pending=saveTimer!=null;clearTimeout(saveTimer);saveTimer=null;
+  if(!canEdit()||!report||!window.cloud)return;
+  const k=key(report.y,report.m);
+  if(!db[k]&&!pending)return;      // never store a month nobody has typed in
+  const keep=db[k]||{};
+  const extra={};['audit','updatedAt','updatedBy','updatedRole','updatedUid','checks','createdAt','createdBy','createdRole','createdUid'].forEach(f=>{if(keep[f]!==undefined)extra[f]=keep[f];});
+  db[k]=Object.assign(JSON.parse(JSON.stringify(report)),extra);
+  const keys=[k,...propagate(report.y,report.m)];
+  cloud.saveMonths(keys);
+}
+function changed(){if(!canEdit())return;clearTimeout(saveTimer);setStatus('…');saveTimer=setTimeout(save,500);updateLive();}
+function propagate(y,m){
+  // carry each month's closing into the following months that use "carried over" openings; returns the months that changed
+  const touched=[];
+  for(let i=0;i<240;i++){
+    const cur=db[key(y,m)];[y,m]=nextYM(y,m);const nx=db[key(y,m)];if(!cur||!nx)break;
+    let ch=false;
+    nx.sections.forEach(s=>{if(s.openingAuto){const cs=cur.sections.find(x=>x.key===s.key);if(cs){const v=calc(cs).closing;if(round2(s.opening)!==v){s.opening=v;ch=true;}}}});
+    if(ch)touched.push(key(y,m));
+  }
+  return touched;
+}
+function setStatus(t){$('#status').textContent=t;}
+
+/* ---------- render ---------- */
+function renderUnits(){$('#units').innerHTML=(settings.units||DEFAULT_UNITS).filter(u=>u.name).map(u=>'<option value="'+esc(u.name)+'">'+esc(u.abbr?'on paper: '+u.abbr:'')+'</option>').join('');}
+function renderAll(){renderUnits();$('#brandName').textContent=settings.church||'Church Report';renderAuditBar();renderTabs();renderForm();renderReview();renderPreview();showActivePage(false);if(window.cloud&&cloud.onOpen)cloud.onOpen();}
+/* read-only for auditors; hide what a role cannot use */
+function lockForm(){
+  const ro=!canEdit();
+  document.querySelectorAll('#form input,#form select,#form button').forEach(el=>el.disabled=ro);
+  document.querySelectorAll('#form .row-actions,#form .btn.ghost,#form .hint button,#form [data-act]').forEach(el=>el.hidden=ro);
+  document.querySelectorAll('[data-need]').forEach(el=>{const n=el.dataset.need;el.hidden=n==='admin'?!isAdmin():n==='edit'?!canEdit():n==='manage'?!canManage():false;});
+}
+/* audit status of the open month */
+function whenTxt(t){return t?new Date(t).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';}
+function renderAuditBar(){
+  const el=$('#auditBar');if(!el||!report)return;const k=key(report.y,report.m),d=db[k];
+  const mlabel=titleCase(MONTHS[report.m])+' '+report.y;
+  if(!d){el.className='auditbar';el.innerHTML='<span>'+(canManage()?'<strong>New month.</strong> It is saved online as soon as you type.':'<strong>Not started yet.</strong> The treasurer has not made the '+mlabel+' report. You can check and edit it once it is started.')+'</span>';return;}
+  const a=d.audit,edited=d.updatedAt?'Last edited by '+esc(pubR(d.updatedBy||'?',d.updatedRole,d.updatedUid))+', '+whenTxt(d.updatedAt):'';
+  const exps=report.sections.filter(s=>s.include!==false).reduce((t,s)=>t.concat(s.expenses),[]),ck=d.checks||{};
+  const nOk=exps.filter(x=>ck[x.id]&&ck[x.id].s==='ok'&&ck[x.id].sig===expSig(x)).length,nQ=exps.filter(x=>ck[x.id]&&ck[x.id].s==='q').length;
+  const ckTxt=exps.length?'<br><span class="muted">Auditor checked '+nOk+' of '+exps.length+' expense'+(exps.length===1?'':'s')+(nQ?' · <b style="color:#8a5a00">'+nQ+' question'+(nQ>1?'s':'')+'</b>':'')+'</span>':'';
+  let h;
+  if(a){const after=d.updatedAt&&d.updatedAt>a.at+2000;
+    el.className='auditbar '+(after?'pending':'ok');
+    h='<span><strong>✔ Audited</strong> by '+esc(pub(a.name,a.role,a.by))+', '+whenTxt(a.at)+(after?'<br><span style="color:var(--warn)">Changed after the audit. Please check again.</span>':'')+(edited?'<br><span class="muted">'+edited+'</span>':'')+ckTxt+'<span class="news" id="abNews"></span></span>';
+    if(canAudit())h+=after?'<button class="btn small primary" data-audit="mark">Mark as audited again</button>':'<button class="btn small" data-audit="undo">Undo audit</button>';
+  }else{
+    el.className='auditbar pending';
+    h='<span><strong>Not audited yet</strong>'+(edited?'<br><span class="muted">'+edited+'</span>':'')+ckTxt+'<span class="news" id="abNews"></span></span>'+(canAudit()?'<button class="btn small primary" data-audit="mark">Mark as audited</button>':'');
+  }
+  h+='<button class="btn small" data-hist>History</button>';
+  el.innerHTML=h;if(window.renderNews)renderNews();
+}
+$('#auditBar').addEventListener('click',e=>{if(e.target.closest('[data-hist]')&&window.cloud){cloud.openHistory();return;}
+  const b=e.target.closest('[data-audit]');if(!b||!window.cloud)return;const k=key(report.y,report.m);
+  if(b.dataset.audit==='mark'){const ck=(db[k]&&db[k].checks)||{},ex=report.sections.filter(s=>s.include!==false).reduce((t,s)=>t.concat(s.expenses),[]);
+    const left=ex.filter(x=>!(ck[x.id]&&ck[x.id].s==='ok'&&ck[x.id].sig===expSig(x))).length,qs=ex.filter(x=>ck[x.id]&&ck[x.id].s==='q').length;
+    const warn=(left?'\n\n'+left+' expense'+(left>1?'s are':' is')+' not ticked as checked yet.':'')+(qs?'\n'+qs+' question'+(qs>1?'s are':' is')+' still open.':'');
+    if(!confirm('Mark '+titleCase(MONTHS[report.m])+' '+report.y+' as audited?\n\nCheck the items and totals on both pages first.'+warn))return;cloud.setAudit(k,true);}
+  else if(confirm('Remove the audit mark from '+titleCase(MONTHS[report.m])+' '+report.y+'?'))cloud.setAudit(k,false);});
+function secLabel(s){return s.key==='general'?'Main':s.key==='youth'?'Youth':(s.title||'Fund');}
+/* day picker: month & year come from the report, so only the day is chosen */
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function inMonth(iso){if(!iso)return true;const p=iso.split('-');return +p[0]===report.y&&+p[1]===report.m+1;}
+function isoDay(d){return report.y+'-'+String(report.m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function daySelect(attrs,iso){
+  const last=new Date(report.y,report.m+1,0).getDate();const mon=titleCase(MONTHS[report.m]).slice(0,3);
+  let o='<option value="">(no date)</option>';
+  if(iso&&!inMonth(iso))o+='<option value="'+esc(iso)+'" selected>⚠ '+esc(shortDate(iso))+' (other month)</option>';
+  for(let d=1;d<=last;d++){const v=isoDay(d),w=new Date(report.y,report.m,d).getDay();
+    o+='<option value="'+v+'"'+(v===iso?' selected':'')+(w===0?' style="font-weight:700"':'')+'>'+DOW[w]+' '+mon+' '+d+'</option>';}
+  return '<select class="txt day'+(iso&&!inMonth(iso)?' bad':'')+'" '+attrs+'>'+o+'</select>';
+}
+function moveToMonth(iso){if(!iso)return iso;const last=new Date(report.y,report.m+1,0).getDate();return isoDay(Math.min(+iso.split('-')[2],last));}
+function renderTabs(){
+  $('#secTabs').innerHTML=report.sections.map((s,i)=>'<button class="tab '+(i===activeSec?'on':'')+'" data-sec="'+i+'"><span class="dot" style="background:'+(s.key==='youth'?'#e0a43a':'#5b84c9')+'"></span>'+(i+1)+'. '+esc(secLabel(s))+' <span style="font-weight:400;opacity:.75">('+s.expenses.length+')</span></button>').join('');
+}
+function renderForm(){
+  renderTabs();
+  const s=report.sections[activeSec],y=report.y,m=report.m;const [py,pm]=prevYM(y,m);const prev=db[key(py,pm)];
+  const ps=prev&&prev.sections.find(x=>x.key===s.key);const prevClose=ps?calc(ps).closing:null;
+  let hint;
+  if(s.openingAuto&&ps)hint='Carried over from '+titleCase(MONTHS[pm])+' '+py+' closing.';
+  else if(prevClose!=null&&round2(prevClose)!==round2(s.opening))hint='Entered by hand. '+titleCase(MONTHS[pm])+' closing was '+fmt(prevClose)+'. <button data-act="use-prev">Use that</button>';
+  else hint=prevClose==null?'No saved report for '+titleCase(MONTHS[pm])+', so type the starting cash on hand.':'Matches '+titleCase(MONTHS[pm])+' closing.';
+  let h='';
+  h+='<div class="card">';
+  h+='<label class="chk"><input type="checkbox" data-f="include" '+(s.include!==false?'checked':'')+'> Include this page in the report</label>';
+  h+='<div class="field"><label>Cash on hand '+esc(endLabel(y,m-1))+'</label><input class="txt money" data-f="opening" value="'+fmt(s.opening)+'" inputmode="decimal"><div class="hint" id="openHint">'+hint+'</div></div>';
+  h+='</div>';
+  h+='<div class="card"><h3>Cash in</h3>';
+  h+='<div class="grid-in grid-head"><span>Description</span><span style="text-align:right">Amount</span><span></span></div>';
+  s.cashIn.forEach(x=>{h+='<div class="grid-in"><input class="txt" data-f="in-label" data-id="'+x.id+'" value="'+esc(x.label)+'"><input class="txt money" data-f="in-amt" data-id="'+x.id+'" value="'+(x.amount?fmt(x.amount):'')+'" inputmode="decimal" placeholder="0.00"><button class="btn ghost" data-act="del-in" data-id="'+x.id+'" title="Remove">✕</button></div>';});
+  h+='<div class="row-actions"><button class="btn small" data-act="add-in">+ Add cash-in line</button></div></div>';
+  h+='<div class="card"><h3>Expenses / disbursement <span class="count">'+s.expenses.length+' item'+(s.expenses.length===1?'':'s')+'</span></h3>';
+  if(s.expenses.length){
+    h+='<div class="grid-exp grid-head"><span>Date</span><span>Qty</span><span>Unit</span><span>Description</span><span>Reason / to whom</span><span style="text-align:right">Amount</span><span></span></div>';
+    s.expenses.forEach(x=>{h+='<div class="grid-exp">'+daySelect('data-f="ex-date" data-id="'+x.id+'"',x.date||'')+'<input class="txt" data-f="ex-qty" data-id="'+x.id+'" value="'+esc(x.qty||'')+'" inputmode="decimal" placeholder="#"><input class="txt" data-f="ex-unit" data-id="'+x.id+'" value="'+esc(x.unit||'')+'" list="units" placeholder="unit"><input class="txt" data-f="ex-desc" data-id="'+x.id+'" value="'+esc(x.desc)+'" placeholder="What was it for?"><input class="txt note" data-f="ex-note" data-id="'+x.id+'" value="'+esc(x.note||'')+'" placeholder="reason / to whom (optional)"><input class="txt money" data-f="ex-amt" data-id="'+x.id+'" value="'+(x.amount?fmt(x.amount):'')+'" inputmode="decimal" placeholder="0.00"><button class="btn ghost" data-act="del-ex" data-id="'+x.id+'" title="Remove">✕</button></div><div class="exmeta" data-exm="'+x.id+'"></div>';});
+  }else h+='<div class="empty">No expenses yet. The report will say “NO EXPENSES”.</div>';
+  if(s.expenses.length&&!expenseLayout(report,settings.units).fits)h+='<div class="warn">Some descriptions or reasons are too long to fit on one line of the paper. Shorten the longest ones.</div>';
+  const off=s.expenses.filter(x=>x.date&&!inMonth(x.date)).length;
+  if(off)h+='<div class="warn">'+off+' date'+(off===1?' is':'s are')+' not in '+titleCase(MONTHS[report.m])+' '+report.y+'. <button class="btn small" data-act="fix-dates">Move '+(off===1?'it':'them')+' to '+titleCase(MONTHS[report.m])+' (same day)</button></div>';
+  h+='<div class="row-actions"><button class="btn small" data-act="add-ex">+ Add expense</button>'+(s.expenses.length>1?'<button class="btn small" data-act="sort-ex">Sort by date</button>':'')+'</div>';
+  h+='<div class="muted" style="margin-top:6px">Dates use the month at the top. Pick only the day; Sundays are in bold. Units show in full here and print short on paper (kilos → kl); change the short forms in Settings.</div></div>';
+  h+='<div class="card"><h3>Totals</h3><div class="summary" id="summary"></div><div id="checks"></div></div>';
+  h+=signersCard();
+  $('#form').innerHTML=h;
+  lockForm();
+  updateLive();
+  if(window.renderExMeta)renderExMeta();
+}
+function signersCard(){
+  const sg=report.signers;
+  const rows=(k,label)=>'<div class="grid-head" style="margin:8px 0 4px">'+label+'</div>'+sg[k].map((p,i)=>'<div class="grid-sig"><input class="txt" data-f="sig" data-k="'+k+'" data-i="'+i+'" data-p="name" value="'+esc(p.name)+'" placeholder="Name"><input class="txt" data-f="sig" data-k="'+k+'" data-i="'+i+'" data-p="title" value="'+esc(p.title)+'" placeholder="Title"><button class="btn ghost" data-act="sig-del" data-k="'+k+'" data-i="'+i+'" title="Remove">✕</button></div>').join('')+'<button class="btn small" data-act="sig-add" data-k="'+k+'">+ Add</button>';
+  return '<div class="card"><h3>Signatures <span class="count">same on Main and Youth pages</span></h3>'+rows('prepared','Prepared by')+rows('audited','Audited by')+
+    '<div class="muted" style="margin-top:10px">Changes here are saved for this month and become the default for new months. Reports already saved keep the names they had.</div>'+
+    '<div class="row-actions"><button class="btn small" data-act="sig-reset">Reset to original names</button></div></div>';
+}
+function signersChanged(){if(!canEdit())return;if(canManage()){settings.prepared=JSON.parse(JSON.stringify(report.signers.prepared));settings.audited=JSON.parse(JSON.stringify(report.signers.audited));window.cloud&&cloud.saveSettings();}changed();}
+function updateLive(){
+  const s=report.sections[activeSec];if(!s)return;const c=calc(s);
+  const sm=$('#summary');
+  if(sm)sm.innerHTML='<span class="t">Cash on hand '+esc(endLabel(report.y,report.m-1))+'</span><span class="v">'+fmt(s.opening)+'</span>'+
+    '<span class="t">+ Cash in</span><span class="v">'+fmt(c.cashIn)+'</span>'+
+    '<span class="t strong">Total cash-in</span><span class="v strong">'+fmt(c.totalIn)+'</span>'+
+    '<span class="t">− Total expenses</span><span class="v">'+fmt(c.exp)+'</span>'+
+    '<span class="t strong">Cash on hand '+esc(endLabel(report.y,report.m))+'</span><span class="v strong">'+fmt(c.closing)+'</span>';
+  const ck=$('#checks');
+  if(ck){let w='';const rp=s.reported;
+    if(rp){const bad=[];
+      if(rp.totalExp!=null&&round2(rp.totalExp)!==c.exp)bad.push('total expenses '+fmt(rp.totalExp)+' (items add up to '+fmt(c.exp)+')');
+      if(rp.totalIn!=null&&round2(rp.totalIn)!==c.totalIn)bad.push('total cash-in '+fmt(rp.totalIn)+' (adds up to '+fmt(c.totalIn)+')');
+      if(rp.closing!=null&&round2(rp.closing)!==c.closing)bad.push('closing cash on hand '+fmt(rp.closing)+' (adds up to '+fmt(c.closing)+')');
+      w=bad.length?'<div class="warn"><strong>Check the imported Word file:</strong> it says '+bad.join('; ')+'. This system always uses the added-up figures. If an item is missing, add it above.</div>':'<div class="okmsg">The imported Word file’s totals match the items.</div>';}
+    if(c.closing<0)w+='<div class="warn">Closing cash on hand is negative. Check the amounts.</div>';
+    ck.innerHTML=w;}
+  renderPreview();
+}
+
+function pvRow(items,cls,style){
+  return '<div class="pv-row '+(cls||'')+'" style="'+(style||'')+'">'+items.map(it=>{
+    let pos=it.l!=null?'left:'+it.l+'in':it.r!=null?'right:'+(7.5-it.r)+'in':'left:'+it.c+'in;transform:translateX(-50%)';
+    return '<span style="'+pos+(it.s?';'+it.s:'')+'">'+it.h+'</span>';}).join('')+'</div>';
+}
+function pageHtml(sec){
+  const y=report.y,m=report.m,prevEnd=endLabel(y,m-1),curEnd=endLabel(y,m),c=calc(sec);
+  const hf=esc(settings.headerFont||'');
+  const on=report.sections[activeSec]&&report.sections[activeSec].key===sec.key;
+  let h='<div class="page'+(on?' active':'')+'" data-key="'+sec.key+'" title="Click to edit this page">';
+  h+='<div class="pv-h" style="font-family:\''+hf+'\',Cambria,Georgia,serif">'+esc((settings.church||'').toUpperCase())+'<br>STATEMENT OF CASH FLOW<br>MONTH OF '+MONTHS[m]+' '+y+'</div>';
+  if(sec.title)h+='<div class="pv-title" style="font-family:\''+hf+'\',Cambria,Georgia,serif">'+esc(sec.title.toUpperCase())+'</div>';
+  h+=pvRow([{l:0,h:'CASH ON HAND '+prevEnd},{r:7.5,h:fmt(sec.opening)}],'pv-bar','padding-bottom:8pt');
+  h+='<div class="pv-cal" style="font-size:10pt;line-height:1.22;margin-bottom:2pt">ADD: CASH IN</div>';
+  const ins=sec.cashIn.filter(x=>x.label||x.amount);
+  (ins.length?ins:[{label:'TITHES & OFFERING',amount:0}]).forEach(x=>{h+=pvRow([{l:.5,h:esc((x.label||'').toUpperCase())},{r:5.74,h:fmt(x.amount)}],'','font-size:12pt;margin-bottom:3pt');});
+  h+=pvRow([{l:0,h:'TOTAL CASH-IN '+curEnd+' <small>(PLUS CASH ON HAND)</small>'},{r:7.5,h:fmt(c.totalIn)}],'pv-bar','padding:5pt 0 8pt');
+  h+=pvRow([{l:0,h:'LESS: EXPENSES/ DISBURSEMENT'}],'','font-size:12pt;margin-bottom:4pt');
+  const ex=sec.expenses.filter(x=>x.desc||x.amount);
+  if(ex.length){
+    const LY=expenseLayout(report,settings.units),tw=v=>(v/1440).toFixed(3)+'in';
+    ex.forEach((x,i)=>{const last=i===ex.length-1;h+='<div class="pv-row pv-cal pv-exp" style="height:1.22em;line-height:1.22;font-size:11pt'+(last?';margin-bottom:3pt':'')+'">'+
+      (last?'<span style="left:'+tw(790)+';right:'+tw(LY.indRight)+';top:auto;bottom:-1px;border-bottom:1px solid #000"></span>':'')+
+      '<span style="left:'+tw(LY.date)+'">'+shortDate(x.date)+'</span>'+
+      (LY.hasQ?'<span style="right:'+tw(10800-LY.qtyR)+'">'+esc(qtyText(x,settings.units))+'</span>':'')+
+      '<span style="left:'+tw(LY.desc)+'">'+esc(x.desc)+(noteText(x)?' <span style="font-size:8pt">'+esc(noteText(x))+'</span>':'')+'</span>'+
+      '<span style="right:'+tw(10800-LY.amt)+'">'+fmt(x.amount)+'</span></div>';});
+    h+='<div class="pv-tail">';
+    h+=pvRow([{l:.5,h:'TOTAL EXPENSES'},{r:LY.total/1440,h:fmt(c.exp)}],'','font-size:12pt;font-weight:700;margin:8pt 0 6pt');
+  }else{h+=pvRow([{l:.5,h:'NO EXPENSES'}],'','font-size:12pt;margin-bottom:8pt');h+='<div class="pv-tail">';}
+  h+=pvRow([{l:0,h:'CASH ON HAND '+curEnd+' <small>('+esc(sec.closingNote||'CASH ON HAND MINUS EXPENSES')+')</small>'},{r:7.5,h:'₱'+fmt(c.closing)}],'pv-bar','padding-bottom:6pt');
+  h+=pvRow([{l:0,h:'PREPARED BY:'},{l:3.57,h:'AUDITED BY:'}],'','font-size:11pt;margin-top:65pt');
+  const sg=report.signers||settings,pr=sg.prepared||[],au=sg.audited||[],n=Math.max(pr.length,au.length);
+  for(let i=0;i<n;i++){const a=pr[i]||{},b=au[i]||{};
+    h+=pvRow([{c:2.27,h:esc(a.name||'')},{c:5.8,h:esc(b.name||'')}],'','font-size:11pt;margin-top:'+(i?45:31)+'pt');
+    h+=pvRow([{c:2.27,h:esc(a.title||'')},{c:5.8,h:esc(b.title||'')}],'','font-size:11pt');}
+  return h+'</div></div>';
+}
+/* split a page that is taller than one sheet, the way Word does:
+   expense lines flow onto the next sheet; the closing block (totals + signatures)
+   stays together and takes the last 2 expense lines with it */
+function paginate(){
+  const probe=document.createElement('div');probe.style.cssText='height:10in;position:absolute;visibility:hidden';
+  $('#pages').appendChild(probe);const limit=probe.offsetHeight;probe.remove();
+  let pg=$('#pages .page');
+  for(let guard=0;pg&&guard<60;guard++){
+    const kids=[...pg.children];if(!kids.length){pg=pg.nextElementSibling;continue;}
+    const top0=kids[0].offsetTop;let cut=-1;
+    for(let i=0;i<kids.length;i++){if(kids[i].offsetTop-top0+kids[i].offsetHeight>limit){cut=i;break;}}
+    if(cut<=0){pg=pg.nextElementSibling;continue;}
+    if(kids[cut].classList.contains('pv-tail')){let k=0;while(k<2&&cut-1>0&&kids[cut-1].classList.contains('pv-exp')){cut--;k++;}}
+    const np=document.createElement('div');np.className=pg.className+' cont';np.dataset.key=pg.dataset.key;np.title=pg.title;
+    kids.slice(cut).forEach(k=>np.appendChild(k));
+    if(np.firstElementChild)np.firstElementChild.style.marginTop='0';
+    pg.after(np);pg=np;
+  }
+}
+function fitPreview(){
+  const w=document.querySelector('.preview-wrap'),pg=$('#pages');if(!w||!pg)return;
+  pg.style.zoom=Math.max(.3,Math.min(.85,(w.clientWidth-(window.innerWidth<=700?16:40))/816)).toFixed(3);
+}
+window.addEventListener('resize',()=>{if(report){fitPreview();renderPreview();}});
+function renderPreview(){
+  fitPreview();
+  const pages=report.sections.filter(s=>s.include!==false);
+  $('#pages').innerHTML=pages.map(pageHtml).join('')||'<p class="muted">No pages selected.</p>';
+  paginate();
+  const sheets=document.querySelectorAll('#pages .page').length;
+  $('#pageCount').textContent=sheets+' sheet'+(sheets===1?'':'s')+(sheets>pages.length?' (long list continues on the next sheet)':'');
+  const s=report.sections[activeSec],lb=$('#pvLabel');
+  if(s&&lb)lb.textContent=s.include!==false?'Showing: '+secLabel(s)+' page':secLabel(s)+' page is not included in the report';
+}
+
+/* ---------- form events ---------- */
+function findRow(list,id){return list.find(x=>x.id===id);}
+$('#form').addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;const s=report.sections[activeSec];
+  if(f==='opening'){s.opening=parseNum(t.value);s.openingAuto=false;}
+  else if(f==='in-label')findRow(s.cashIn,t.dataset.id).label=t.value;
+  else if(f==='in-amt')findRow(s.cashIn,t.dataset.id).amount=parseNum(t.value);
+  else if(f==='ex-date')findRow(s.expenses,t.dataset.id).date=t.value;
+  else if(f==='ex-qty')findRow(s.expenses,t.dataset.id).qty=t.value.trim();
+  else if(f==='ex-unit')findRow(s.expenses,t.dataset.id).unit=t.value.trim();
+  else if(f==='ex-note')findRow(s.expenses,t.dataset.id).note=t.value;
+  else if(f==='ex-desc')findRow(s.expenses,t.dataset.id).desc=t.value;
+  else if(f==='ex-amt')findRow(s.expenses,t.dataset.id).amount=parseNum(t.value);
+  else if(f==='include')s.include=t.checked;
+  else if(f==='sig'){report.signers[t.dataset.k][+t.dataset.i][t.dataset.p]=t.value;signersChanged();return;}
+  changed();
+});
+$('#form').addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('money')&&t.value.trim()){t.value=fmt(parseNum(t.value));}
+  if(t.dataset&&t.dataset.f==='opening')renderFormKeepScroll();});
+$('#form').addEventListener('change',e=>{if(e.target.dataset.f==='ex-date')renderFormKeepScroll();});
+function renderFormKeepScroll(){const y=window.scrollY;renderForm();window.scrollTo(0,y);}
+$('#form').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const s=report.sections[activeSec],id=b.dataset.id;
+  const a=b.dataset.act;
+  if(a==='add-in')s.cashIn.push({id:uid(),label:'',amount:0});
+  else if(a==='del-in')s.cashIn=s.cashIn.filter(x=>x.id!==id);
+  else if(a==='add-ex'){const last=s.expenses[s.expenses.length-1];s.expenses.push({id:uid(),date:last?last.date:'',qty:'',unit:'',desc:'',note:'',amount:0});}
+  else if(a==='del-ex')s.expenses=s.expenses.filter(x=>x.id!==id);
+  else if(a==='fix-dates')s.expenses.forEach(x=>{if(x.date&&!inMonth(x.date))x.date=moveToMonth(x.date);});
+  else if(a==='sort-ex')s.expenses.sort((p,q)=>(p.date||'9999').localeCompare(q.date||'9999'));
+  else if(a==='sig-add'){report.signers[b.dataset.k].push({name:'',title:b.dataset.k==='audited'?'AUDITOR':''});renderFormKeepScroll();signersChanged();return;}
+  else if(a==='sig-del'){report.signers[b.dataset.k].splice(+b.dataset.i,1);renderFormKeepScroll();signersChanged();return;}
+  else if(a==='sig-reset'){if(!confirm('Put back the original treasurer and auditors?'))return;report.signers={prepared:JSON.parse(JSON.stringify(DEFAULT_SETTINGS.prepared)),audited:JSON.parse(JSON.stringify(DEFAULT_SETTINGS.audited))};renderFormKeepScroll();signersChanged();return;}
+  else if(a==='use-prev'){s.openingAuto=true;const [py,pm]=prevYM(report.y,report.m);const ps=db[key(py,pm)].sections.find(x=>x.key===s.key);s.opening=calc(ps).closing;}
+  else return;
+  renderFormKeepScroll();changed();
+  if(a==='add-ex'||a==='add-in'){const ins=document.querySelectorAll(a==='add-ex'?'[data-f="ex-desc"]':'[data-f="in-label"]');ins[ins.length-1].focus();}
+});
+function selectSec(i){activeSec=i;renderTabs();renderForm();renderReview();showActivePage(true);}
+$('#secTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;selectSec(+b.dataset.sec);});
+// clicking a page in the preview opens that category
+$('#pages').addEventListener('click',e=>{const pg=e.target.closest('.page[data-key]');if(!pg)return;const i=report.sections.findIndex(s=>s.key===pg.dataset.key);if(i>=0&&i!==activeSec)selectSec(i);});
+// keep the preview showing the page of the category being edited
+function showActivePage(smooth){
+  const s=report.sections[activeSec];if(!s)return;
+  const pg=document.querySelector('#pages .page[data-key="'+s.key+'"]');
+  const wrap=document.querySelector('.preview-wrap');const label=$('#pvLabel');
+  if(label)label.textContent=pg?'Showing: '+secLabel(s)+' page':secLabel(s)+' is not included in the report';
+  if(!pg||!wrap)return;
+  if(wrap.scrollHeight>wrap.clientHeight+4){
+    const top=wrap.scrollTop+pg.getBoundingClientRect().top-wrap.getBoundingClientRect().top-34;
+    const target=Math.max(0,Math.min(top,wrap.scrollHeight-wrap.clientHeight));
+    wrap.scrollTo({top:target,behavior:smooth?'smooth':'auto'});
+    // if the smooth scroll did not happen (e.g. the window was in the background), jump there
+    clearTimeout(showActivePage.t);showActivePage.t=setTimeout(()=>{if(Math.abs(wrap.scrollTop-target)>6)wrap.scrollTop=target;},700);
+  }
+}
+
+/* ---------- month picker ---------- */
+$('#selMonth').innerHTML=MONTHS.map((n,i)=>'<option value="'+i+'">'+titleCase(n)+'</option>').join('');
+function pickChanged(){const y=+$('#selYear').value,m=+$('#selMonth').value;if(y>1999&&y<2101){if(report)save();openMonth(y,m);}}
+$('#selMonth').addEventListener('change',pickChanged);$('#selYear').addEventListener('change',pickChanged);
+
+/* ---------- quick input: scan / paste / import ---------- */
+document.querySelectorAll('.qtab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.qtab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-qp]').forEach(p=>p.hidden=p.dataset.qp!==b.dataset.q);
+}));
+function setReview(rows,source){review=rows;reviewSource=source;renderReview();}
+function renderReview(){
+  const el=$('#review');
+  if(!review.length){el.innerHTML=reviewSource?'<div class="warn">No lines with an amount were found. Try a clearer photo, or type the items in.</div>':'';return;}
+  const def=report.sections[activeSec].key;
+  let h='<div class="muted" style="margin-bottom:6px">Found '+review.length+' line'+(review.length===1?'':'s')+'. Check them, choose Main or Youth for each, untick anything that is not an item, then add.</div>';
+  h+='<div class="row-actions" style="margin:0 0 8px"><span class="muted">Set all to:</span><button class="btn small" data-ract="all-general">Main</button><button class="btn small" data-ract="all-youth">Youth</button></div>';
+  h+='<div class="grid-rev grid-head"><span></span><span>Day</span><span>Qty</span><span>Unit</span><span>Description</span><span>Reason / to whom</span><span style="text-align:right">Amount</span><span>Category</span></div>';
+  review.forEach((r,i)=>{if(!r.cat)r.cat=def;
+    h+='<div class="grid-rev"><input type="checkbox" data-r="'+i+'" data-k="checked" '+(r.checked?'checked':'')+'>'+daySelect('data-r="'+i+'" data-k="date"',r.date||'')+'<input class="txt" data-r="'+i+'" data-k="qty" value="'+esc(r.qty||'')+'" placeholder="#"><input class="txt" data-r="'+i+'" data-k="unit" value="'+esc(r.unit||'')+'" list="units" placeholder="unit"><input class="txt" data-r="'+i+'" data-k="desc" value="'+esc(r.desc)+'"><input class="txt note" data-r="'+i+'" data-k="note" value="'+esc(r.note||'')+'" placeholder="optional"><input class="txt money" data-r="'+i+'" data-k="amount" value="'+fmt(r.amount)+'">'+
+      '<select class="txt cat cat-'+r.cat+'" data-r="'+i+'" data-k="cat">'+report.sections.map(s=>'<option value="'+s.key+'"'+(s.key===r.cat?' selected':'')+'>'+esc(secLabel(s))+'</option>').join('')+'</select></div>';});
+  h+='<div class="row-actions"><button class="btn primary small" data-ract="exp">Add ticked as expenses</button><button class="btn small" data-ract="in">Add ticked as cash in</button><button class="btn ghost small" data-ract="clear">Discard</button></div>';
+  if(reviewSource&&reviewSource.length>0)h+='<details style="margin-top:8px"><summary class="muted">Text that was read</summary><textarea class="txt" id="rawText" rows="6">'+esc(reviewSource)+'</textarea><button class="btn small" data-ract="reparse" style="margin-top:6px">Read this text again</button></details>';
+  el.innerHTML=h;
+}
+$('#review').addEventListener('input',e=>{const t=e.target,i=t.dataset.r;if(i==null)return;const k=t.dataset.k;review[+i][k]=k==='checked'?t.checked:k==='amount'?parseNum(t.value):t.value;
+  if(k==='cat')t.className='txt cat cat-'+t.value;});
+$('#review').addEventListener('click',e=>{const b=e.target.closest('[data-ract]');if(!b)return;const a=b.dataset.ract;
+  if(a==='clear'){setReview([],'');return;}
+  if(a==='reparse'){setReview(parseLines($('#rawText').value,report.y),$('#rawText').value);return;}
+  if(a.startsWith('all-')){review.forEach(r=>r.cat=a.slice(4));renderReview();return;}
+  const rows=review.filter(r=>r.checked);if(!rows.length)return;
+  const counts={};
+  rows.forEach(r=>{const s=report.sections.find(x=>x.key===r.cat)||report.sections[activeSec];counts[secLabel(s)]=(counts[secLabel(s)]||0)+1;
+    if(a==='exp')s.expenses.push({id:uid(),date:r.date,qty:r.qty||'',unit:r.unit||'',desc:r.desc,note:r.note||'',amount:r.amount});
+    else{s.cashIn=s.cashIn.filter(x=>x.label||x.amount);s.cashIn.push({id:uid(),label:([qtyText(r,settings.units),r.desc].filter(Boolean).join(' ')||'TITHES & OFFERING').toUpperCase(),amount:r.amount});}});
+  setReview([],'');renderTabs();renderForm();changed();setStatus('Added '+Object.entries(counts).map(([k,v])=>v+' to '+k).join(', '));
+});
+$('#btnParse').addEventListener('click',()=>{const t=$('#pasteText').value;setReview(parseLines(t,report.y),t||' ');});
+
+// OCR (image reader) — uses Tesseract.js, downloaded the first time it is needed
+let ocrWorker=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not download the image reader. Connect to the internet once, then try again.'));document.head.appendChild(s);});}
+function prepImage(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{
+  const scale=Math.min(3,Math.max(1,1800/Math.max(img.width,img.height)));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let v=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];v=Math.max(0,Math.min(255,(v-128)*1.35+128));p[i]=p[i+1]=p[i+2]=v;}
+  g.putImageData(d,0,0);res(c);};img.onerror=()=>rej(new Error('That file could not be opened as an image.'));img.src=URL.createObjectURL(file);});}
+async function runOcr(file){
+  const prog=$('#ocrProg'),bar=prog.firstElementChild,msg=$('#ocrMsg');
+  $('#imgPrev').innerHTML='<img src="'+URL.createObjectURL(file)+'" alt="">';
+  prog.style.display='block';bar.style.width='5%';msg.textContent='Preparing the image reader…';
+  try{
+    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    if(!ocrWorker)ocrWorker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'){bar.style.width=(10+m.progress*90)+'%';msg.textContent='Reading text… '+Math.round(m.progress*100)+'%';}}});
+    const canvas=await prepImage(file);
+    const {data}=await ocrWorker.recognize(canvas);
+    bar.style.width='100%';msg.textContent='Done. Check the lines below.';
+    setReview(parseLines(data.text,report.y),data.text||' ');
+  }catch(err){msg.textContent=err.message||String(err);bar.style.width='0';}
+}
+$('#fileImg').addEventListener('change',e=>{const f=e.target.files[0];if(f)runOcr(f);e.target.value='';});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f)runOcr(f);});
+document.addEventListener('paste',e=>{if(!canEdit())return;if(e.target.closest&&e.target.closest('input,textarea'))return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){document.querySelector('.qtab[data-q="scan"]').click();runOcr(it.getAsFile());}});
+
+// import old Word reports
+async function importDocxBytes(name,bytes){
+  const rep=await readDocxReport(bytes);
+  if(rep.m==null||!rep.sections.length)throw new Error('could not find “MONTH OF …” / “STATEMENT OF CASH FLOW”');
+  const k=key(rep.y,rep.m);
+  if(db[k]&&!confirm(titleCase(MONTHS[rep.m])+' '+rep.y+' already has data in this system. Replace it with “'+name+'”?'))return {k,y:rep.y,m:rep.m,skipped:true};
+  const secs=settings.sections.map((d,i)=>{
+    const src=rep.sections.find(s=>/YOUTH/i.test(s.title)===(d.key==='youth'))||(d.key==='general'?rep.sections[0]:null);
+    if(!src)return Object.assign(newSection(d,null),{include:false});
+    return {key:d.key,title:d.key==='general'?'':(src.title||d.title),closingNote:d.closingNote,include:true,opening:src.opening,openingAuto:false,
+      cashIn:src.cashIn.length?src.cashIn.map(x=>({id:uid(),label:x.label,amount:x.amount})):[{id:uid(),label:'TITHES & OFFERING',amount:0}],
+      expenses:src.expenses.map(x=>({id:uid(),date:x.date,qty:x.qty||'',unit:x.unit||'',desc:x.desc,note:x.note||'',amount:x.amount})),reported:src.reported||null};
+  });
+  const old=db[k]||{};
+  db[k]={y:rep.y,m:rep.m,signers:defaultSigners(),sections:secs,audit:old.audit,updatedAt:old.updatedAt,updatedBy:old.updatedBy};
+  const warn=secs.some(s=>{if(!s.reported)return false;const c=calc(s);return (s.reported.closing!=null&&round2(s.reported.closing)!==c.closing)||(s.reported.totalExp!=null&&round2(s.reported.totalExp)!==c.exp);});
+  if(window.cloud)cloud.saveMonths([k,...propagate(rep.y,rep.m)]);
+  return {k,y:rep.y,m:rep.m,warn};
+}
+$('#fileDocx').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';const out=[];let lastYM=null;
+  for(const f of files){
+    try{
+      const bytes=new Uint8Array(await f.arrayBuffer());
+      const r=await importDocxBytes(f.name,bytes);
+      if(r.skipped){out.push('<li>'+esc(f.name)+': skipped</li>');continue;}
+      if(isAdmin()&&window.cloud)cloud.vaultUpload(f.name,'docx',bytes,r.k).catch(()=>{});
+      const rep={y:r.y,m:r.m},warn=r.warn;
+      out.push('<li>'+esc(f.name)+' → '+titleCase(MONTHS[rep.m])+' '+rep.y+(warn?' <span style="color:var(--warn)">(totals in the file do not add up, see Totals)</span>':'')+'</li>');
+      if(!lastYM||rep.y*12+rep.m>lastYM[0]*12+lastYM[1])lastYM=[rep.y,rep.m];
+    }catch(err){out.push('<li>'+esc(f.name)+': '+esc(err.message)+'</li>');}
+  }
+  $('#importMsg').innerHTML='<ul style="padding-left:18px;margin:8px 0">'+out.join('')+'</ul>'+(lastYM?'<div class="okmsg">Opened '+titleCase(MONTHS[lastYM[1]])+' '+lastYM[0]+'. Choose the next month at the top to start a new report; its opening balance carries over automatically.</div>':'');
+  if(lastYM)openMonth(lastYM[0],lastYM[1]);
+});
+
+/* ---------- download / print / backup ---------- */
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+$('#btnDocx').addEventListener('click',()=>{save();if(window.cloud&&canEdit()&&db[key(report.y,report.m)])cloud.queueAuto(key(report.y,report.m),true);download((report.m+1)+'. '+titleCase(MONTHS[report.m])+' '+report.y+'.docx',new Blob([buildDocx(report,settings)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));});
+$('#btnPrint').addEventListener('click',()=>window.print());
+$('#btnBackup').addEventListener('click',()=>{save();const d=new Date();download('church-report-backup-'+d.toISOString().slice(0,10)+'.json',new Blob([JSON.stringify({app:'church-cashflow',version:1,settings,months:db},null,1)],{type:'application/json'}));});
+$('#btnRestore').addEventListener('click',()=>$('#fileRestore').click());
+$('#fileRestore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.months)throw new Error('Not a backup file');
+    const n=Object.keys(j.months).length;
+    if(!confirm('Load '+n+' month'+(n===1?'':'s')+' from '+f.name+' into the online system?\n\nMonths that are already online with the same month and year are replaced.'))return;
+    Object.assign(db,j.months);if(j.settings){settings=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),j.settings);cloud.saveSettings();}
+    cloud.saveMonths(Object.keys(j.months),true);openMonth(report.y,report.m);
+  }catch(err){alert('Could not restore: '+err.message);}
+});
+
+/* ---------- settings ---------- */
+let draft;
+function sigRows(list,kind){return list.map((p,i)=>'<div class="grid-sig"><input class="txt" data-sk="'+kind+'" data-i="'+i+'" data-p="name" value="'+esc(p.name)+'" placeholder="Name"><input class="txt" data-sk="'+kind+'" data-i="'+i+'" data-p="title" value="'+esc(p.title)+'" placeholder="Title"><button class="btn ghost" data-sdel="'+kind+'" data-i="'+i+'">✕</button></div>').join('')+'<button class="btn small" data-sadd="'+kind+'">+ Add person</button>';}
+function renderSettings(){
+  let h='<h3 style="margin:0 0 12px">Settings</h3>';
+  h+='<div class="field"><label>Church name (report heading)</label><input class="txt" data-s="church" value="'+esc(draft.church)+'"></div>';
+  h+='<div class="field"><label>Heading font</label><input class="txt" data-s="headerFont" value="'+esc(draft.headerFont)+'"><div class="hint">Your old reports name Dutch801 XBd BT, which Word shows as Cambria Bold, so Cambria matches the printed look.</div></div>';
+  h+='<h4>Prepared by</h4>'+sigRows(draft.prepared,'prepared');
+  h+='<h4>Audited by</h4>'+sigRows(draft.audited,'audited');
+  h+='<h4>Units (full name → printed on paper)</h4>'+draft.units.map((u,i)=>'<div class="grid-sig"><input class="txt" data-sk="units" data-i="'+i+'" data-p="name" value="'+esc(u.name)+'" placeholder="Full name, e.g. kilos"><input class="txt" data-sk="units" data-i="'+i+'" data-p="abbr" value="'+esc(u.abbr)+'" placeholder="On paper, e.g. kl"><button class="btn ghost" data-sdel="units" data-i="'+i+'">✕</button></div>').join('')+'<button class="btn small" data-sadd="units">+ Add unit</button>';
+  h+='<h4>Pages (funds)</h4>';
+  draft.sections.forEach((s,i)=>{h+='<div class="grid-sig" style="grid-template-columns:1fr 1fr"><input class="txt" data-sec="'+i+'" data-p="title" value="'+esc(s.title)+'" placeholder="Title under the heading (blank for general fund)"><input class="txt" data-sec="'+i+'" data-p="closingNote" value="'+esc(s.closingNote)+'" placeholder="Note in closing bar"></div>';});
+  h+='<div class="hint muted">These apply to months you start from now on.</div>';
+  $('#settingsBody').innerHTML=h;
+}
+$('#btnSettings').addEventListener('click',()=>{draft=JSON.parse(JSON.stringify(settings));if(!draft.units)draft.units=JSON.parse(JSON.stringify(DEFAULT_UNITS));renderSettings();$('#dlgSettings').showModal();});
+$('#settingsBody').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.s)draft[t.dataset.s]=t.value;
+  else if(t.dataset.sk)draft[t.dataset.sk][+t.dataset.i][t.dataset.p]=t.value;
+  else if(t.dataset.sec!=null)draft.sections[+t.dataset.sec][t.dataset.p]=t.value;});
+$('#settingsBody').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.sadd){draft[t.dataset.sadd].push(t.dataset.sadd==='units'?{name:'',abbr:''}:{name:'',title:''});renderSettings();}
+  else if(t.dataset.sdel){draft[t.dataset.sdel].splice(+t.dataset.i,1);renderSettings();}});
+$('#setCancel').addEventListener('click',()=>$('#dlgSettings').close());
+$('#setSave').addEventListener('click',()=>{
+  settings=draft;window.cloud&&cloud.saveSettings();
+  report.signers=defaultSigners();
+  report.sections.forEach(s=>{const d=settings.sections.find(x=>x.key===s.key);if(d&&!db[key(report.y,report.m)]){s.title=s.key==='general'?'':d.title;}if(d)s.closingNote=d.closingNote;});
+  $('#dlgSettings').close();renderAll();changed();});
+
+/* ---------- menu ---------- */
+$('#more').addEventListener('click',e=>{if(e.target.closest('.menu .btn'))$('#more').open=false;});
+document.addEventListener('click',e=>{if(!e.target.closest('#more'))$('#more').open=false;});
+
+/* ---------- start (called after signing in and loading the data) ---------- */
+window.startApp=function(){
+  // everyone lands on the newest saved report; with none yet, on last month
+  const t=new Date();let m=t.getMonth()-1,y=t.getFullYear();if(m<0){m=11;y--;}
+  const ks=Object.keys(db).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
+  if(ks.length){const [ly,lm]=ks[ks.length-1].split('-').map(Number);y=ly;m=lm-1;}
+  openMonth(y,m);
+};
+window.openKey=function(k,focusId){const [y,m]=k.split('-').map(Number);if(window.setView&&!$('#adminView').hidden)setView('reports');
+  if(saveTimer!=null)save();
+  if(!report||report.y!==y||report.m!==m-1)openMonth(y,m-1);
+  if(focusId){const sec=report.sections.findIndex(s=>s.expenses.some(x=>x.id===focusId));if(sec>=0&&sec!==activeSec)selectSec(sec);
+    setTimeout(()=>{const el=document.querySelector('[data-exm="'+focusId+'"]');if(el){const row=el.previousElementSibling||el;row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.add('flash');setTimeout(()=>row.classList.remove('flash'),1600);}},80);}
+  else window.scrollTo({top:0,behavior:'smooth'});
+};
+/* the report paper, full screen, for reading on a phone */
+let pvZoom=1;
+function pvSet(z){pvZoom=Math.min(2,Math.max(.25,z));$('#pvPages').style.zoom=pvZoom;$('#pvZoomTxt').textContent=Math.round(pvZoom*100)+'%';}
+function pvFitW(){pvSet(($('#pvScroll').clientWidth-16)/816);}
+function openPaper(){if(!report)return;renderPreview();$('#pvPages').innerHTML=$('#pages').innerHTML;$('#pvTitle').textContent=titleCase(MONTHS[report.m])+' '+report.y;$('#paperView').hidden=false;document.body.style.overflow='hidden';pvFitW();$('#pvScroll').scrollTop=0;}
+function closePaper(){$('#paperView').hidden=true;document.body.style.overflow='';}
+document.addEventListener('click',e=>{if(e.target.closest('[data-paper]'))openPaper();});
+$('#pvClose').onclick=closePaper;$('#pvFit').onclick=pvFitW;$('#pvPlus').onclick=()=>pvSet(pvZoom*1.2);$('#pvMinus').onclick=()=>pvSet(pvZoom/1.2);$('#pvWord').onclick=()=>$('#btnDocx').click();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#paperView').hidden)closePaper();});
+window.refreshCurrent=function(){if(!report)return;const sy=window.scrollY;openMonth(report.y,report.m);window.scrollTo(0,sy);};
+</script>
+<!-- ===================== CLOUD (Firebase: sign-in, data, vault, people) ===================== -->
+<script type="module">
+import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {connectAuthEmulator,getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {connectFirestoreEmulator,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,getDocs,writeBatch,deleteField,query,orderBy,limit,waitForPendingWrites} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const CFG={apiKey:'AIzaSyC9V6hCBlq9zrHv_sj-KP933Q7UQo5j8X4',authDomain:'monthly-church-report.firebaseapp.com',projectId:'monthly-church-report',storageBucket:'monthly-church-report.firebasestorage.app',messagingSenderId:'478087581507',appId:'1:478087581507:web:79a46ade7afd16c3aa29f6'};
+const app=initializeApp(CFG);
+const auth=getAuth(app);
+let fs;
+try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});}
+catch(e){fs=initializeFirestore(app,{});}
+// testing on this computer uses the local Firebase emulator, never the real data
+const LOCAL=/^(localhost|127.0.0.1)$/.test(location.hostname);
+if(LOCAL){connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});connectFirestoreEmulator(fs,"127.0.0.1",8080);}
+
+const ROLES={admin:'Admin',treasurer:'Treasurer',auditor:'Auditor'};
+/* a username (no @) is stored as username@<project domain>; people only ever see the username */
+const USER_DOMAIN='monthly-church-report.firebaseapp.com';
+const toEmail=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:v.replace(/[^a-z0-9._-]/g,'')+'@'+USER_DOMAIN;};
+const shownLogin=e=>e&&e.endsWith('@'+USER_DOMAIN)?e.slice(0,-USER_DOMAIN.length-1):(e||'');
+let lastErr='',me=null,started=false,settingUp=false,unsubs=[],peopleUnsub=null,pendingRefresh=false;
+const vaultCache={};const serverCore={};const serverObj={};
+const realName=()=>(me&&(me.name||shownLogin(me.email)))||'';
+const myName=()=>me&&me.role==='admin'?'Admin':realName();
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':(v&&typeof v==='object')?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const core=d=>({y:d.y,m:d.m,signers:d.signers||null,sections:d.sections||[]});
+const clean=o=>JSON.parse(JSON.stringify(o));
+const label=ym=>{const [y,m]=ym.split('-').map(Number);return titleCase(MONTHS[m-1])+' '+y;};
+const fname=d=>(d.m+1)+'. '+titleCase(MONTHS[d.m])+' '+d.y+'.docx';
+const authMsg=e=>{const c=(e&&e.code)||'';
+  if(/invalid-credential|wrong-password|user-not-found/.test(c))return 'Wrong username or password.';
+  if(/invalid-email/.test(c))return 'Use only letters and numbers in the username.';
+  if(/too-many-requests/.test(c))return 'Too many tries. Wait a few minutes and try again.';
+  if(/network-request-failed/.test(c))return 'No internet connection.';
+  if(/operation-not-allowed|configuration-not-found/.test(c))return 'Email/password sign-in is not turned on in Firebase yet.';
+  if(/email-already-in-use/.test(c))return 'That username already has a login.';
+  if(/weak-password/.test(c))return 'Password must be at least 6 characters.';
+  if(/permission-denied/.test(c))return 'Not allowed for your account.';
+  return (e&&e.message)||String(e);};
+
+/* ---------------- sign-in screen ---------------- */
+const L=()=>$('#loginCard');
+const IC={
+  user:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  mail:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  lock:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'};
+const fld=(id,lab,type,ic,auto,extra)=>'<div class="lg-field'+(type==='password'?' pw':'')+'">'+
+  '<input id="'+id+'" type="'+type+'" autocomplete="'+auto+'"'+(extra||'')+'><label for="'+id+'">'+lab+'</label>'+IC[ic]+'<span class="bar"></span>'+(type==='password'?'<button type="button" class="lg-eye" data-eye="'+id+'">Show</button>':'')+'</div>';
+function wireEyes(){L().querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.eye);const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';i.focus();});}
+async function showLogin(err){
+  $('#login').hidden=false;
+  let setupDone=true;try{setupDone=(await getDoc(doc(fs,'meta','setup'))).exists();}catch(e){}
+  L().innerHTML='<h1>Welcome back</h1><div class="sub">Sign in to open the monthly reports.</div>'+
+    fld('liEmail','Username','text','user','username',' autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. antonieta"')+
+    fld('liPass','Password','password','lock','current-password',' placeholder="Type your password"')+
+    '<button class="lg-btn" id="liGo">Sign in</button><div class="err" id="liErr">'+esc(err||'')+'</div>'+
+    '<div class="lg-row"><button class="linkbtn" id="liForgot">Forgot password?</button>'+(setupDone?'':'<button class="linkbtn" id="liSetup">First time: set up the admin</button>')+'</div>';
+  wireEyes();
+  const msg=(t,info)=>{const e=$('#liErr');e.textContent=t;e.className='err'+(info?' info':'');};
+  const go=async()=>{const raw=$('#liEmail').value.trim(),em=toEmail(raw),pw=$('#liPass').value;if(!raw||!pw){msg('Type your username and password.');return;}
+    $('#liGo').disabled=true;$('#liGo').textContent='Signing in…';msg('');
+    try{await signInWithEmailAndPassword(auth,em,pw);}catch(e){msg(authMsg(e));$('#liGo').disabled=false;$('#liGo').textContent='Sign in';}};
+  $('#liGo').onclick=go;$('#liPass').onkeydown=e=>{if(e.key==='Enter')go();};$('#liEmail').onkeydown=e=>{if(e.key==='Enter')$('#liPass').focus();};
+  $('#liForgot').onclick=async()=>{const em=$('#liEmail').value.trim();if(!em){msg('Type your username first, then tap “Forgot password?”.');$('#liEmail').focus();return;}
+    if(!em.includes('@')){msg('Ask the church admin to give you a new password.',true);return;}
+    try{await sendPasswordResetEmail(auth,em);msg('If that email has an account, a reset link was sent. Check your inbox and spam folder.',true);}catch(e){msg(authMsg(e));}};
+  if(!setupDone)$('#liSetup').onclick=showSetup;
+}
+function showSetup(){
+  L().innerHTML='<h1>Set up the admin</h1><div class="sub">Do this once. The admin adds the treasurer and auditors and manages the vault.</div>'+
+    fld('suName','Your name','text','user','name',' placeholder="e.g. Bro Juan Dela Cruz"')+
+    fld('suEmail','Username','text','user','username',' autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. admin"')+
+    fld('suPass','Password (6 or more characters)','password','lock','new-password',' placeholder="Choose a password"')+
+    '<button class="lg-btn" id="suGo">Create admin account</button><div class="err" id="suErr"></div>'+
+    '<div class="lg-row"><button class="linkbtn" id="suBack">← Back to sign in</button></div>';
+  wireEyes();
+  $('#suBack').onclick=()=>showLogin();
+  $('#suGo').onclick=async()=>{
+    const name=$('#suName').value.trim(),raw=$('#suEmail').value.trim(),em=toEmail(raw),pw=$('#suPass').value,er=$('#suErr');
+    if(!name||!raw||pw.length<6){er.textContent='Fill in your name, a username and a password of 6 or more characters.';return;}
+    $('#suGo').disabled=true;$('#suGo').textContent='Creating…';er.textContent='';settingUp=true;
+    try{
+      let cred;try{cred=await createUserWithEmailAndPassword(auth,em,pw);}
+      catch(e){if(/email-already-in-use/.test(e.code||''))cred=await signInWithEmailAndPassword(auth,em,pw);else throw e;}
+      const b=writeBatch(fs);
+      b.set(doc(fs,'meta','setup'),{admin:cred.user.uid,at:Date.now()});
+      b.set(doc(fs,'users',cred.user.uid),{name,email:em,username:raw.includes('@')?'':shownLogin(em),role:'admin',active:true,createdAt:Date.now()});
+      await b.commit();
+      settingUp=false;await loadFor(cred.user);
+    }catch(e){settingUp=false;er.textContent=authMsg(e);$('#suGo').disabled=false;$('#suGo').textContent='Create admin account';}
+  };
+}
+
+/* ---------------- after sign-in ---------------- */
+onAuthStateChanged(auth,u=>{if(settingUp)return;if(!u){if(started)location.reload();else showLogin(lastErr);return;}lastErr='';loadFor(u);});
+async function loadFor(u){
+  L().innerHTML='<div class="muted">Opening the reports…</div>';
+  let prof=null;
+  try{const s=await getDoc(doc(fs,'users',u.uid));prof=s.exists()?s.data():null;}catch(e){prof=null;}
+  if(!prof||prof.active===false){lastErr=prof?'This account has been turned off. Ask the admin.':'This account has no access yet. Ask the admin to add you.';await signOut(auth);return;}
+  me=Object.assign({uid:u.uid,email:u.email},prof);window.ME=me;
+  if(me.role==='admin')ADMIN_UIDS.add(me.uid);
+  try{const su=await getDoc(doc(fs,'meta','setup'));if(su.exists()&&su.data().admin)ADMIN_UIDS.add(su.data().admin);}catch(e){}
+  try{const sa=await getDoc(doc(fs,'meta','admins'));if(sa.exists())(sa.data().uids||[]).forEach(x=>ADMIN_UIDS.add(x));}catch(e){}
+  $('#who').innerHTML='<b>'+esc(me.name||shownLogin(me.email))+'</b><span class="role-pill">'+esc(ROLES[me.role]||me.role)+'</span>';
+  let gotS=false,gotM=false;
+  const maybeStart=()=>{if(started||!gotS||!gotM)return;started=true;$('#login').hidden=true;watchReceipts();startApp();if(isAdmin()){watchPeople();watchActivity();setView('dash');setTimeout(scrubAdminNames,4000);setInterval(()=>{if(document.visibilityState==='visible')scrubAdminNames();},5*60000);}renderTodo();
+    if(sessionStorage.getItem('in-'+me.uid)!=='1'){sessionStorage.setItem('in-'+me.uid,'1');logAct('signin','Signed in');}};
+  unsubs.push(onSnapshot(doc(fs,'settings','main'),snap=>{
+    if(snap.exists())settings=Object.assign(clean(DEFAULT_SETTINGS),snap.data());
+    else if(canManage())saveSettings();
+    if(started){renderUnits();$('#brandName').textContent=settings.church||'Church Report';}
+    gotS=true;maybeStart();
+  },err=>showLogin(authMsg(err))));
+  unsubs.push(onSnapshot(collection(fs,'months'),snap=>{
+    let refresh=false;
+    snap.docChanges().forEach(ch=>{
+      const k=ch.doc.id;
+      if(ch.type==='removed'){delete db[k];delete serverCore[k];delete serverObj[k];return;}
+      const d=ch.doc.data(),local=ch.doc.metadata.hasPendingWrites,sc=stable(core(d));
+      if(!local){serverCore[k]=sc;serverObj[k]=clean(core(d));}
+      if(started&&report&&k===key(report.y,report.m)){
+        if(!local&&sc!==stable(core(report)))refresh=true;
+        report.audit=d.audit;report.updatedAt=d.updatedAt;report.updatedBy=d.updatedBy;report.checks=d.checks;
+        if(!refresh&&saveTimer!=null){const keep=db[k];db[k]=Object.assign(keep||{},{audit:d.audit,updatedAt:d.updatedAt,updatedBy:d.updatedBy,updatedRole:d.updatedRole,updatedUid:d.updatedUid,checks:d.checks});return;}
+      }else if(started&&report&&!local){const [py,pm]=prevYM(report.y,report.m);if(k===key(py,pm))refresh=true;}
+      db[k]=d;
+    });
+    if(started){if(refresh)remoteRefresh();renderAuditBar();renderExMeta();renderTodo();if(report)watchHistory(key(report.y,report.m));if($('#dlgVault').open)renderVaultList();if(!$('#adminView').hidden)renderDash();}
+    gotM=true;maybeStart();
+  },err=>showLogin(authMsg(err))));
+  unsubs.push(onSnapshot(collection(fs,'vault'),snap=>{
+    snap.docChanges().forEach(ch=>{if(ch.type==='removed')delete vaultCache[ch.doc.id];else vaultCache[ch.doc.id]=Object.assign({id:ch.doc.id},ch.doc.data());});
+    if($('#dlgVault').open)renderVaultList();
+    if(started&&!$('#adminView').hidden)renderDash();
+  },()=>{}));
+}
+function remoteRefresh(){
+  const a=document.activeElement;const busy=saveTimer!=null||(a&&a.closest&&a.closest('#form,#review'));
+  if(busy){pendingRefresh=true;setStatus('Someone else changed this month. It will update when you finish typing.');}
+  else{pendingRefresh=false;refreshCurrent();setStatus('Updated from another phone');}
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRefresh)remoteRefresh();},400));
+$('#btnSignOut').addEventListener('click',async()=>{flushAuto();save();setStatus('Signing out…');
+  // let every change reach the cloud first, so nothing is left waiting on this phone for later
+  try{await Promise.race([waitForPendingWrites(fs),new Promise(r=>setTimeout(r,5000))]);}catch(e){}
+  await signOut(auth);location.reload();});
+
+/* ---------------- saving ---------------- */
+async function saveMonth(k,force){
+  const d=db[k];if(!d||!canEdit())return;
+  const sc=stable(core(d));
+  if(!force&&serverCore[k]===sc)return;           // nothing changed, keep the audit mark as it is
+  const old=serverObj[k]||null;
+  const data=clean(d);delete data.audit;delete data.checks;
+  data.updatedAt=Date.now();data.updatedBy=myName();data.updatedRole=me.role;data.updatedUid=me.uid;
+  if(!old&&!d.createdAt){data.createdAt=data.updatedAt;data.createdBy=myName();data.createdRole=me.role;data.createdUid=me.uid;d.createdAt=data.createdAt;d.createdBy=data.createdBy;d.createdRole=me.role;}
+  d.updatedAt=data.updatedAt;d.updatedBy=data.updatedBy;d.updatedRole=me.role;d.updatedUid=me.uid;
+  await setDoc(doc(fs,'months',k),data,{merge:true});
+  serverCore[k]=sc;const now=clean(core(d));serverObj[k]=now;
+  logHistory(k,diffReports(old,now)).catch(e=>console.warn('history',e));
+}
+/* the money in a month, for the activity log: per fund, cash in, spent and cash on hand */
+function moneyOf(k){const d=db[k];if(!d||!d.sections)return [];
+  return d.sections.filter(x=>x.include!==false).map(x=>{const c=calc(x);const st=(settings.sections||[]).find(z=>z.key===x.key);return {l:(st&&st.label)||x.title||'General Fund',open:round2(Number(x.opening)||0),inn:c.cashIn,out:c.exp,end:c.closing};});}
+function moneyHtml(m){if(!m||!m.length)return '';
+  return '<div class="muted" style="font-size:12px;margin-top:4px">'+m.map(x=>'<b>'+esc(x.l)+'</b>: start '+fmt(x.open)+' + in '+fmt(x.inn)+' − spent '+fmt(x.out)+' = cash on hand <b>₱'+fmt(x.end)+'</b>').join('<br>')+'</div>';}
+/* replace the admin's real name in records others can read (made before names were hidden) */
+function adminNamesOf(p){return [p.name,p.username,p.email&&shownLogin(p.email),p.email].filter(Boolean).map(n=>String(n).trim().toLowerCase());}
+async function scrubAdminNames(){
+  if(!me||me.role!=='admin')return;
+  const admins=Object.values(people).filter(p=>p.role==='admin').concat([me]);
+  admins.forEach(p=>{ADMIN_UIDS.add(p.uid);adminNamesOf(p).forEach(n=>ADMIN_NAMES.add(n));});
+  try{await setDoc(doc(fs,'meta','admins'),{uids:[...new Set(admins.map(p=>p.uid))]});}catch(e){console.warn('admins',e);}
+  const isA=(n,r,u)=>!!n&&n!=='Admin'&&(r==='admin'||(!!u&&ADMIN_UIDS.has(u))||ADMIN_NAMES.has(String(n).trim().toLowerCase()));
+  let n=0;
+  try{
+    const ms=await getDocs(collection(fs,'months'));
+    for(const m of ms.docs){const d=m.data(),up={};
+      if(isA(d.updatedBy,d.updatedRole,d.updatedUid))up.updatedBy='Admin';
+      if(isA(d.createdBy,d.createdRole,d.createdUid))up.createdBy='Admin';
+      if(d.audit&&isA(d.audit.name,d.audit.role,d.audit.by))up['audit.name']='Admin';
+      Object.entries(d.checks||{}).forEach(([id,c])=>{if(!c)return;
+        if(isA(c.name,c.role,c.by))up['checks.'+id+'.name']='Admin';
+        if(c.rname&&isA(c.rname,c.rrole,c.rby))up['checks.'+id+'.rname']='Admin';});
+      if(Object.keys(up).length){await updateDoc(m.ref,up);n++;}
+      const hs=await getDocs(collection(fs,'months',m.id,'history'));
+      for(const h of hs.docs){const x=h.data();if(isA(x.name,x.role,x.uid)){await updateDoc(h.ref,{name:'Admin'});n++;}}
+    }
+    const rs=await getDocs(collection(fs,'receipts'));
+    for(const r of rs.docs){const x=r.data(),up={};
+      if(isA(x.byName,x.byRole,x.by))up.byName='Admin';
+      if(x.ansName&&isA(x.ansName,x.ansRole,x.ansBy))up.ansName='Admin';
+      if(Object.keys(up).length){await updateDoc(r.ref,up);n++;}}
+  }catch(e){console.warn('scrub',e);}
+  if(n)setStatus('Hid your name in '+n+' older record'+(n>1?'s':''));
+}
+/* ---------------- activity log: who did what, with real names; only the admin can read it ---------------- */
+function logAct(act,text,ym,extra){
+  if(!me)return Promise.resolve();
+  const id=Date.now()+'-'+me.uid.slice(0,6)+'-'+Math.random().toString(36).slice(2,6);
+  return setDoc(doc(fs,'activity',id),Object.assign({uid:me.uid,name:realName(),role:me.role,at:Date.now(),act,text,ym:ym||''},extra||{})).catch(e=>console.warn('activity',e));
+}
+let actUnsub=null,actList=[];
+function watchActivity(){
+  if(actUnsub||!isAdmin())return;
+  actUnsub=onSnapshot(query(collection(fs,'activity'),orderBy('at','desc'),limit(500)),snap=>{
+    actList=snap.docs.map(x=>Object.assign({id:x.id},x.data()));
+    if(started&&!$('#adminView').hidden)renderDash();if($('#dlgAct').open)renderActList();},()=>{});
+}
+const ACT_IC={signin:'🔑',edit:'✏️',audit:'✔',check:'☑',receipt:'🧾',people:'👤',password:'🔒',vault:'🗄'};
+function actHtml(a,full){
+  return '<div class="hent"><div class="hh"><span>'+(ACT_IC[a.act]||'•')+'</span><b>'+esc(a.name||'?')+'</b><span class="role-pill">'+esc(ROLES[a.role]||a.role||'')+'</span><span class="muted">'+whenTxt(a.at)+'</span></div>'+
+    '<div style="font-size:13px">'+esc(a.text||'')+'</div>'+
+    moneyHtml(a.money)+
+    (full&&(a.changes||[]).length?'<ul style="margin-top:4px">'+a.changes.map(c=>'<li>'+chText(c)+'</li>').join('')+'</ul>':'')+'</div>';
+}
+function openActivity(){
+  const names=[...new Set(actList.map(a=>a.name))].sort();
+  $('#actBody').innerHTML='<h3 style="margin-top:0">Activity log <span class="count">only you can see this</span></h3>'+
+    '<div class="ractions" style="margin-bottom:12px"><select class="txt" id="actWho"><option value="">Everyone</option>'+names.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'+
+    '<select class="txt" id="actKind"><option value="">All actions</option><option value="edit">Report edits</option><option value="audit">Audit marks</option><option value="check">Item checks and questions</option><option value="receipt">Receipts</option><option value="signin">Sign-ins</option><option value="people">People and passwords</option></select></div><div class="hist" id="actList"></div>';
+  $('#actWho').onchange=renderActList;$('#actKind').onchange=renderActList;renderActList();$('#dlgAct').showModal();
+}
+function renderActList(){
+  const el=$('#actList');if(!el)return;const w=$('#actWho').value,k=$('#actKind').value;
+  const list=actList.filter(a=>(!w||a.name===w)&&(!k||a.act===k||(k==='people'&&a.act==='password')));
+  el.innerHTML=list.length?list.slice(0,300).map(a=>actHtml(a,true)).join(''):'<div class="muted">Nothing yet.</div>';
+}
+$('#actClose').onclick=()=>$('#dlgAct').close();
+/* ---------------- edit history: who changed what ---------------- */
+const lastHist={};
+function mergeChanges(list,add){
+  for(const c of add){
+    if(c.t==='set'){
+      const a=list.find(x=>x.t==='add'&&x.rk&&x.rk===c.rk);if(a){a.l=c.rl;continue;}       // new line: just show it as it is now
+      const e=list.find(x=>x.t==='set'&&x.k===c.k);
+      if(e){e.to=c.to;e.l=c.l;if(e.f===e.to)list.splice(list.indexOf(e),1);}else list.push(c);
+    }else if(c.t==='del'){
+      const ai=list.findIndex(x=>x.t==='add'&&x.rk===c.rk);
+      for(let i=list.length-1;i>=0;i--)if(list[i].rk===c.rk)list.splice(i,1);
+      if(ai<0)list.push(c);                                                               // added and removed again: nothing to show
+    }else list.push(c);
+  }
+  return list.slice(-80);
+}
+async function logHistory(k,changes,alone){
+  if(!changes.length)return;const now=Date.now(),L=lastHist[k];
+  if(!alone&&L&&now-L.at<15*60000){L.changes=mergeChanges(L.changes,changes);L.at=now;
+    setDoc(doc(fs,'activity','h-'+k+'-'+L.id),{changes:L.changes,at:now,money:moneyOf(k)},{merge:true}).catch(()=>{});
+    await setDoc(doc(fs,'months',k,'history',L.id),{changes:L.changes,at:now},{merge:true});return;}
+  const id=now+'-'+me.uid.slice(0,6),list=mergeChanges([],changes);
+  if(!alone){lastHist[k]={id,at:now,changes:list};
+    setDoc(doc(fs,'activity','h-'+k+'-'+id),{uid:me.uid,name:realName(),role:me.role,at:now,act:'edit',text:(list.some(c=>c.k==='create')?'Started':'Edited')+' the '+label(k)+' report',ym:k,changes:list,money:moneyOf(k)}).catch(()=>{});}
+  await setDoc(doc(fs,'months',k,'history',id),{uid:me.uid,name:myName(),role:me.role,start:now,at:now,changes:list});
+}
+let histUnsub=null,histKey=null,histList=[];const newsSince={};
+function watchHistory(k){
+  if(histKey===k&&(histUnsub||!db[k]))return;
+  if(histUnsub)histUnsub();histUnsub=null;histKey=k;histList=[];
+  if(!db[k]){renderNews();return;}
+  histUnsub=onSnapshot(query(collection(fs,'months',k,'history'),orderBy('at','desc'),limit(40)),snap=>{
+    histList=snap.docs.map(x=>Object.assign({id:x.id},x.data()));renderNews();if($('#dlgHist').open)renderHist();},()=>{});
+}
+const seenKey=()=>'seen-'+(me?me.uid:'');
+const seenGet=()=>{try{return JSON.parse(localStorage.getItem(seenKey()))||{};}catch(e){return {};}};
+const seenSet=(f,v)=>{const o=seenGet();o[f]=v;try{localStorage.setItem(seenKey(),JSON.stringify(o));}catch(e){}};
+function renderNews(){
+  const el=$('#abNews');if(!el||!report)return;const k=key(report.y,report.m),since=newsSince[k]||0;
+  const by={};histList.filter(h=>h.uid!==me.uid&&h.at>since).forEach(h=>{const hn=pub(h.name,h.role,h.uid);by[hn]=(by[hn]||0)+(h.changes||[]).length;});
+  const names=Object.keys(by);
+  el.innerHTML=names.length?'● '+names.map(n=>esc(n)).join(' and ')+' changed this month since you last opened it. <button class="linkbtn" data-hist>See what changed</button>':'';
+}
+const chText=c=>c.t==='set'?esc(c.l)+': <b>'+esc(c.f)+'</b> → <b>'+esc(c.to)+'</b>':c.t==='add'?'Added '+esc(c.l):c.t==='del'?'Removed '+esc(c.l):esc(c.l);
+function renderHist(){
+  const k=key(report.y,report.m),d=db[k]||{};
+  let h='<h3 style="margin-top:0">Changes to '+label(k)+'</h3>';
+  if(d.createdBy)h+='<div class="muted" style="margin-bottom:10px">Started by '+esc(pub(d.createdBy,d.createdRole,d.createdUid))+', '+whenTxt(d.createdAt)+'</div>';
+  h+=histList.length?'<div class="hist">'+histList.map(e=>'<div class="hent'+(e.uid===me.uid?' mine':'')+'"><div class="hh"><b>'+esc(pub(e.name,e.role,e.uid))+'</b>'+(pub(e.name,e.role,e.uid)==='Admin'?'':'<span class="role-pill">'+esc(ROLES[e.role]||e.role||'')+'</span>')+'<span class="muted">'+whenTxt(e.start)+(e.at-e.start>60000?' – '+new Date(e.at).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'')+'</span></div>'+
+    ((e.changes||[]).length?'<ul>'+e.changes.map(c=>'<li>'+chText(c)+'</li>').join('')+'</ul>':'<div class="muted">No visible changes.</div>')+'</div>').join('')+'</div>'
+    :'<div class="muted">No changes recorded yet. From now on, every change shows here with who made it.</div>';
+  $('#histBody').innerHTML=h;
+}
+function openHistory(){if(!report)return;const k=key(report.y,report.m);watchHistory(k);newsSince[k]=Date.now();renderHist();$('#dlgHist').showModal();renderNews();}
+$('#histClose').onclick=()=>$('#dlgHist').close();
+/* when a month is opened */
+function onOpen(){
+  if(!report||!me)return;const k=key(report.y,report.m);
+  if(newsSince[k]==null){const o=seenGet();newsSince[k]=o['m:'+k]||Date.now();}
+  seenSet('m:'+k,Date.now());
+  watchHistory(k);renderNews();renderReceipts();renderExMeta();renderTodo();
+}
+/* ---------------- auditor checks on each expense ---------------- */
+function monthData(k){return report&&key(report.y,report.m)===k?report:db[k];}
+function findExpIn(k,id){const d=monthData(k);if(!d)return null;for(const s of d.sections||[]){const x=(s.expenses||[]).find(e=>e.id===id);if(x)return Object.assign({sec:secLabel(s)},x);}return null;}
+const expLabel=x=>x.sec+' · '+(x.date?shortDate(x.date)+' · ':'')+(x.desc||'(no description)')+' — '+fmt(x.amount);
+const rcLine=r=>{const x=r.expId?findExpIn(r.ym,r.expId):null;return x?expLabel(x):(r.expText||'');};
+async function setCheck(id,kind){
+  const k=key(report.y,report.m),x=findExpIn(k,id);if(!x||!db[k])return;
+  const cur=((db[k].checks)||{})[id];let val;
+  if(kind==='clear')val=deleteField();
+  else if(kind==='ok')val={s:'ok',by:me.uid,name:myName(),role:me.role,at:Date.now(),sig:expSig(x)};
+  else if(kind==='q'){const n=prompt('Your question about “'+(x.desc||'this item')+'” '+fmt(x.amount)+':\nThe treasurer will see it.');if(!n||!n.trim())return;val={s:'q',by:me.uid,name:myName(),role:me.role,at:Date.now(),note:n.trim(),sig:expSig(x)};}
+  else if(kind==='reply'){if(!cur)return;const n=prompt('Your answer to '+pub(cur.name,cur.role,cur.by)+':\n“'+cur.note+'”',cur.reply||'');if(n==null||!n.trim())return;val=Object.assign({},cur,{reply:n.trim(),rname:myName(),rrole:me.role,rby:me.uid,rat:Date.now()});}
+  try{await updateDoc(doc(fs,'months',k),{['checks.'+id]:val});
+    const it='“'+(x.desc||'an item')+'” '+fmt(x.amount)+' in '+label(k);
+    logAct('check',kind==='ok'?'Ticked '+it+' as checked':kind==='q'?'Asked about '+it+': '+val.note:kind==='reply'?'Answered the question on '+it+': '+val.reply:'Cleared the check on '+it,k);}
+  catch(e){alert('Could not save: '+authMsg(e));}
+}
+function renderExMeta(){
+  if(!report||!me)return;const k=key(report.y,report.m),d=db[k],ck=(d&&d.checks)||{};
+  document.querySelectorAll('#form [data-exm]').forEach(el=>{
+    const id=el.dataset.exm,x=findExpIn(k,id);if(!x){el.innerHTML='';return;}
+    let h='';const c=ck[id];
+    if(c){const stale=c.sig!==expSig(x);
+      if(c.s==='ok')h+='<span class="chip '+(stale?'chg':'ok')+'">'+(stale?'⚠ Changed after '+esc(pub(c.name,c.role,c.by))+' checked it':'✔ Checked by '+esc(pub(c.name,c.role,c.by)))+'</span>';
+      else h+='<span class="chip q wrap">? '+esc(pub(c.name,c.role,c.by))+': '+esc(c.note||'question')+'</span>'+(c.reply?'<span class="chip wrap">↩ '+esc(pub(c.rname||'',c.rrole,c.rby))+': '+esc(c.reply)+'</span>':'');}
+    receiptsFor(k).filter(r=>r.expId===id).forEach(r=>{h+='<button type="button" class="chip '+RST[r.status][0]+'" data-rview="'+r.id+'">🧾 '+esc(r.name)+'</button>';});
+    if(d&&canAudit()){
+      if(!(c&&c.s==='ok'&&c.sig===expSig(x)))h+='<button type="button" class="mini" data-ck="ok" data-id="'+id+'">✔ Checked</button>';
+      if(!(c&&c.s==='q'))h+='<button type="button" class="mini" data-ck="q" data-id="'+id+'">? Ask</button>';
+      if(c)h+='<button type="button" class="mini" data-ck="clear" data-id="'+id+'">Clear</button>';}
+    if(d&&canManage()&&c&&c.s==='q')h+='<button type="button" class="mini" data-ck="reply" data-id="'+id+'">'+(c.reply?'Change answer':'Answer')+'</button>';
+    if(d)h+='<button type="button" class="mini" data-rup="'+id+'">+ Receipt</button>';
+    el.innerHTML=h;});
+}
+/* ---------------- receipts (photos or PDFs, kept in the database in pieces) ---------------- */
+const rcpts={};let rcptUnsub=null,rcDraft=null,rcView=null;const rcBlobs={};
+const RST={request:['req','Waiting for the treasurer'],confirmed:['ok','In the report'],declined:['no','Not for this report']};
+const receiptsFor=k=>Object.values(rcpts).filter(r=>r.ym===k).sort((a,b)=>a.at-b.at);
+function watchReceipts(){
+  if(rcptUnsub)return;
+  rcptUnsub=onSnapshot(collection(fs,'receipts'),snap=>{
+    snap.docChanges().forEach(ch=>{if(ch.type==='removed')delete rcpts[ch.doc.id];else rcpts[ch.doc.id]=Object.assign({id:ch.doc.id},ch.doc.data());});
+    renderReceipts();renderExMeta();renderTodo();if($('#dlgRcpt').open&&rcView)renderRcptView();if(started&&!$('#adminView').hidden)renderDash();
+  },()=>{});
+}
+function renderReceipts(){
+  const el=$('#rcptCard');if(!el||!report||!me)return;const k=key(report.y,report.m);
+  if(!db[k]){el.innerHTML='';return;}
+  const list=receiptsFor(k),wait=list.filter(r=>r.status==='request').length;
+  let h='<div class="card"><div class="rhead"><h3>Receipts <span class="count">'+list.length+(wait?' · '+wait+' waiting':'')+'</span></h3><button class="btn small primary" data-rup="">+ Add receipt</button></div>';
+  h+=list.length?'<div class="rlist">'+list.map(r=>'<button type="button" class="ritem" data-rview="'+r.id+'"><span class="ric">'+(/pdf/.test(r.type)?'📄':'🧾')+'</span><span style="min-width:0"><b>'+esc(rcLine(r)||r.name)+'</b><small>'+esc(pubR(r.byName||'',r.byRole,r.by))+' · '+whenTxt(r.at)+(r.note?' · “'+esc(r.note)+'”':'')+'</small></span><span class="chip '+RST[r.status][0]+'">'+RST[r.status][1]+'</span></button>').join('')+'</div>'
+    :'<div class="muted" style="margin-top:6px">No receipts yet. Take a photo of a receipt or add a PDF. '+(canManage()?'':'The treasurer will be asked to confirm it.')+'</div>';
+  el.innerHTML=h+'</div>';
+}
+function shrinkImage(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{URL.revokeObjectURL(u);const max=1600,sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('photo')),'image/jpeg',.75);};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('photo'));};img.src=u;});}
+function lineOptions(k,sel,withNew){
+  const d=monthData(k);let o='<option value="">'+(withNew?'Not linked to one item':'Not linked to one item')+'</option>';
+  (d&&d.sections||[]).forEach(s=>(s.expenses||[]).forEach(x=>{const e=Object.assign({sec:secLabel(s)},x);o+='<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(expLabel(e))+'</option>';}));
+  if(withNew)o+='<option value="__new">+ Add it as a new expense</option>';
+  return o;
+}
+let rcFor=null;
+function startReceipt(expId){const k=key(report.y,report.m);if(!db[k])return;rcFor={k,expId:expId||''};$('#fileRcpt').value='';$('#fileRcpt').click();}
+$('#fileRcpt').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f||!rcFor)return;
+  let blob=f,type=f.type||'',name=(f.name||'receipt').replace(/[\\/:*?"<>|]+/g,' ');
+  if(/^image\//.test(type)){try{blob=await shrinkImage(f);type='image/jpeg';name=name.replace(/\.[^.]+$/,'')+'.jpg';}catch(err){alert('That photo could not be read. Try another one.');return;}}
+  else if(type!=='application/pdf'){alert('Choose a photo or a PDF file.');return;}
+  if(blob.size>8*1048576){alert('That file is too big (over 8 MB). Take the photo again or use a smaller PDF.');return;}
+  rcDraft={k:rcFor.k,expId:rcFor.expId,blob,type,name,url:URL.createObjectURL(blob)};rcView=null;renderRcptCompose();if(!$('#dlgRcpt').open)$('#dlgRcpt').showModal();
+});
+function mediaHtml(type,url){return /^image\//.test(type)?'<img src="'+url+'" alt="Receipt">':'<iframe src="'+url+'" title="Receipt"></iframe>';}
+function renderRcptCompose(){
+  const d=rcDraft,mgr=canManage();
+  $('#rcBody').innerHTML='<div class="rview"><h3 style="margin:0">'+(mgr?'Add a receipt':'Send a receipt to the treasurer')+' · '+label(d.k)+'</h3><div class="media">'+mediaHtml(d.type,d.url)+'</div>'+
+    '<div class="field"><label>Which expense is it for?</label><select class="txt" id="rcLine">'+lineOptions(d.k,d.expId,false)+'</select></div>'+
+    '<div class="field"><label>'+(mgr?'Note (optional)':'Message to the treasurer')+'</label><textarea class="txt" id="rcNote" rows="2" placeholder="'+(mgr?'e.g. Official receipt from the hardware':'e.g. This is the receipt for the rice on Nov 3. Please confirm it for the report.')+'"></textarea></div>'+
+    '<div class="muted">'+esc(d.name)+' · '+sizeTxt(d.blob.size)+(mgr?'':' · The treasurer will be asked to confirm it.')+'</div><div class="err" id="rcErr"></div></div>';
+  $('#rcFoot').innerHTML='<button class="btn" id="rcCancel">Cancel</button><button class="btn primary" id="rcSend">'+(mgr?'Save receipt':'Send to treasurer')+'</button>';
+}
+async function uploadReceipt(){
+  const d=rcDraft;if(!d)return;const b=$('#rcSend');b.disabled=true;b.textContent='Uploading…';
+  try{
+    const u8=new Uint8Array(await d.blob.arrayBuffer()),s=b64(u8),n=Math.max(1,Math.ceil(s.length/PART));
+    const id='r-'+d.k+'-'+uid(),mgr=canManage(),line=$('#rcLine').value,x=line?findExpIn(d.k,line):null,now=Date.now();
+    const meta={ym:d.k,name:d.name,type:d.type,size:u8.length,parts:0,at:now,by:me.uid,byName:myName(),byRole:me.role,note:$('#rcNote').value.trim(),expId:line,expText:x?expLabel(x):'',status:mgr?'confirmed':'request'};
+    if(mgr)Object.assign(meta,{ansBy:me.uid,ansName:myName(),ansRole:me.role,ansAt:now,ansNote:''});
+    await setDoc(doc(fs,'receipts',id),meta);
+    for(let i=0;i<n;i++)await setDoc(doc(fs,'receipts',id,'parts',String(i)),{d:s.slice(i*PART,(i+1)*PART)});
+    await updateDoc(doc(fs,'receipts',id),{parts:n});
+    logAct('receipt',(mgr?'Added a receipt':'Sent a receipt to the treasurer')+' for '+label(d.k)+(x?' ('+expLabel(x)+')':'')+(meta.note?': '+meta.note:''),d.k);
+    rcBlobs[id]=d.url;rcDraft=null;$('#dlgRcpt').close();setStatus(mgr?'Receipt saved':'Receipt sent to the treasurer');
+  }catch(e){$('#rcErr').textContent='Not uploaded: '+authMsg(e);b.disabled=false;b.textContent='Try again';}
+}
+async function loadRcptMedia(id){
+  const r=rcpts[id];if(!r||!r.parts)return;
+  if(!rcBlobs[id]){const ps=[];for(let i=0;i<r.parts;i++)ps.push(getDoc(doc(fs,'receipts',id,'parts',String(i))));
+    const u8=unb64((await Promise.all(ps)).map(p=>p.exists()?p.data().d:'').join(''));rcBlobs[id]=URL.createObjectURL(new Blob([u8],{type:r.type}));}
+  const m=$('#rcMedia');if(m&&rcView===id&&!m.dataset.done){m.innerHTML=mediaHtml(r.type,rcBlobs[id]);m.dataset.done='1';}
+}
+function openReceipt(id){if(!rcpts[id])return;rcView=id;rcDraft=null;const r=rcpts[id];if(r.by===me.uid&&r.status!=='request')seenSet('r:'+id,r.ansAt||1);renderRcptView();if(!$('#dlgRcpt').open)$('#dlgRcpt').showModal();renderTodo();}
+function renderRcptView(){
+  const r=rcpts[rcView];if(!r){$('#dlgRcpt').close();return;}
+  const st=RST[r.status],mgr=canManage(),mine=r.by===me.uid;
+  let h='<div class="rview"><div class="rhead"><h3>Receipt · '+label(r.ym)+'</h3><span class="chip '+st[0]+'">'+st[1]+'</span></div>';
+  h+='<div class="media" id="rcMedia">'+(rcBlobs[r.id]?mediaHtml(r.type,rcBlobs[r.id]):'<span class="muted">'+(r.parts?'Loading…':'Still uploading…')+'</span>')+'</div>';
+  h+='<div class="muted">'+esc(r.name)+' · '+sizeTxt(r.size||0)+(rcLine(r)?'<br>For: <b style="color:var(--ink)">'+esc(rcLine(r))+'</b>':'')+'</div>';
+  h+='<div class="msg"><div class="by">'+esc(pubR(r.byName,r.byRole,r.by))+' · '+whenTxt(r.at)+'</div>'+(r.note?esc(r.note):'<span class="muted">Uploaded '+(r.byRole==='auditor'?'for the treasurer to confirm':'this receipt')+'.</span>')+'</div>';
+  if(r.status!=='request'&&r.ansAt&&r.ansBy!==r.by)h+='<div class="msg"><div class="by">'+esc(pub(r.ansName||'',r.ansRole,r.ansBy))+' · '+whenTxt(r.ansAt)+'</div>'+(r.status==='confirmed'?'✔ Put in the report.':'✕ Not for this report.')+(r.ansNote?' '+esc(r.ansNote):'')+'</div>';
+  if(mgr&&r.status==='request'){
+    h+='<div class="field"><label>Which expense is it for?</label><select class="txt" id="rcLine">'+lineOptions(r.ym,r.expId,true)+'</select></div>'+
+       '<div class="field"><label>Reply to '+esc(pub(r.byName,r.byRole,r.by))+' (optional)</label><textarea class="txt" id="rcReply" rows="2" placeholder="e.g. Thank you, added it."></textarea></div>'+
+       '<div class="ractions"><button class="btn primary" data-rans="ok">✔ Confirm for the report</button><button class="btn" data-rans="no">✕ Not for this report</button></div>';
+  }else if(mgr){
+    h+='<div class="field"><label>Linked expense</label><div class="ractions"><select class="txt" id="rcLine" style="flex:1;min-width:200px">'+lineOptions(r.ym,r.expId,false)+'</select><button class="btn" data-rans="link">Save</button></div></div>';
+  }
+  h+='<div class="err" id="rcErr"></div></div>';
+  $('#rcBody').innerHTML=h;
+  $('#rcFoot').innerHTML=((mine&&r.status==='request')||isAdmin()||(mine&&mgr)?'<button class="btn danger" data-rdel style="margin-right:auto">Delete</button>':'')+(r.parts?'<button class="btn" data-rdl>Download</button>':'')+'<button class="btn" id="rcCancel">Close</button>';
+  loadRcptMedia(r.id);
+}
+async function answerReceipt(kind){
+  const r=rcpts[rcView];if(!r)return;let line=$('#rcLine')?$('#rcLine').value:'';
+  try{
+    if(kind==='link'){const x=line?findExpIn(r.ym,line):null;await updateDoc(doc(fs,'receipts',r.id),{expId:line,expText:x?expLabel(x):''});setStatus('Receipt linked');logAct('receipt','Linked a receipt in '+label(r.ym)+' to '+(x?expLabel(x):'no item'),r.ym);return;}
+    const ok=kind==='ok',note=($('#rcReply')&&$('#rcReply').value.trim())||'';let added=null;
+    if(ok&&line==='__new'){openKey(r.ym);const s=report.sections[activeSec];added={id:uid(),date:'',qty:'',unit:'',desc:'',note:'',amount:0};s.expenses.push(added);renderForm();save();line=added.id;}
+    const x=ok&&line?findExpIn(r.ym,line):null;
+    await updateDoc(doc(fs,'receipts',r.id),{status:ok?'confirmed':'declined',expId:ok?line:(r.expId||''),expText:ok?(x?expLabel(x):''):(r.expText||''),ansBy:me.uid,ansName:myName(),ansRole:me.role,ansAt:Date.now(),ansNote:note});
+    logAct('receipt',(ok?'Confirmed':'Turned down')+' the receipt from '+(r.byName||'?')+' for '+label(r.ym)+(x?' ('+expLabel(x)+')':'')+(note?': '+note:''),r.ym);
+    if(added){$('#dlgRcpt').close();setTimeout(()=>{const i=document.querySelector('[data-f="ex-desc"][data-id="'+added.id+'"]');if(i){i.scrollIntoView({block:'center'});i.focus();}},120);setStatus('New expense added. Type what it was and the amount.');}
+    else setStatus(ok?'Receipt confirmed':'Receipt marked as not for this report');
+  }catch(e){$('#rcErr').textContent=authMsg(e);}
+}
+async function deleteReceipt(){
+  const r=rcpts[rcView];if(!r||!confirm('Delete this receipt for everyone?'))return;
+  try{for(let i=0;i<(r.parts||0);i++)await deleteDoc(doc(fs,'receipts',r.id,'parts',String(i)));await deleteDoc(doc(fs,'receipts',r.id));logAct('receipt','Deleted the receipt '+r.name+' from '+label(r.ym),r.ym);$('#dlgRcpt').close();setStatus('Receipt deleted');}
+  catch(e){$('#rcErr').textContent=authMsg(e);}
+}
+$('#dlgRcpt').addEventListener('close',()=>{if(rcDraft){URL.revokeObjectURL(rcDraft.url);rcDraft=null;}rcView=null;});
+document.addEventListener('click',e=>{
+  const t=e.target;let b;
+  if((b=t.closest('[data-ck]'))){setCheck(b.dataset.id,b.dataset.ck);return;}
+  if((b=t.closest('[data-rup]'))){startReceipt(b.dataset.rup);return;}
+  if((b=t.closest('[data-rview]'))){if(rcpts[b.dataset.rview]&&rcpts[b.dataset.rview].ym!==key(report.y,report.m)&&b.closest('#todoBar'))openKey(rcpts[b.dataset.rview].ym);openReceipt(b.dataset.rview);return;}
+  if((b=t.closest('[data-open]'))){openKey(b.dataset.open,b.dataset.focus);return;}
+  if((b=t.closest('[data-rans]'))){answerReceipt(b.dataset.rans);return;}
+  if(t.closest('[data-rdel]')){deleteReceipt();return;}
+  if(t.closest('[data-rdl]')){const r=rcpts[rcView];if(r&&rcBlobs[r.id]){const a=document.createElement('a');a.href=rcBlobs[r.id];a.download=r.name;a.click();}return;}
+  if(t.closest('#rcCancel')){$('#dlgRcpt').close();return;}
+  if(t.closest('#rcSend')){uploadReceipt();return;}
+});
+/* ---------------- to do: each person's own jobs ---------------- */
+function renderTodo(){
+  const el=$('#todoBar');if(!el||!started||!me)return;const items=[];
+  if(canManage()){
+    Object.values(rcpts).filter(r=>r.status==='request').sort((a,b)=>a.at-b.at).forEach(r=>items.push('<div class="ti"><span>🧾 <b>'+esc(pub(r.byName,r.byRole,r.by))+'</b> sent a receipt for '+label(r.ym)+(r.note?': “'+esc(r.note)+'”':'')+'</span><button class="btn small primary" data-rview="'+r.id+'">Check it</button></div>'));
+    Object.keys(db).sort().forEach(k=>{const ck=db[k].checks||{};Object.keys(ck).forEach(id=>{const c=ck[id];if(c.s==='q'&&!c.reply&&findExpIn(k,id))items.push('<div class="ti"><span>❓ <b>'+esc(pub(c.name,c.role,c.by))+'</b> asks about an expense in '+label(k)+': “'+esc(c.note)+'”</span><button class="btn small" data-open="'+k+'" data-focus="'+id+'">Answer</button></div>');});});
+    const t=new Date();let m=t.getMonth()-1,y=t.getFullYear();if(m<0){m=11;y--;}const pk=key(y,m);
+    if(!db[pk])items.push('<div class="ti"><span>📝 The '+label(pk)+' report has not been started.</span><button class="btn small primary" data-open="'+pk+'">Start it</button></div>');
+  }
+  if(canAudit()){
+    const open=Object.keys(db).sort().reverse().filter(k=>auditState(db[k])[0]!=='ok');
+    open.slice(0,3).forEach(k=>{const st=auditState(db[k]);items.push('<div class="ti"><span>🔍 '+label(k)+': '+st[1].toLowerCase()+'</span><button class="btn small" data-open="'+k+'">Check it</button></div>');});
+    if(open.length>3)items.push('<div class="ti"><span class="muted">and '+(open.length-3)+' older month'+(open.length-3>1?'s':'')+' not audited</span></div>');
+    const seen=seenGet();
+    Object.values(rcpts).filter(r=>r.by===me.uid&&r.status!=='request'&&r.ansBy!==me.uid&&seen['r:'+r.id]!==(r.ansAt||1)).forEach(r=>items.push('<div class="ti"><span>'+(r.status==='confirmed'?'✔ <b>'+esc(pub(r.ansName||'The treasurer',r.ansRole,r.ansBy))+'</b> put your receipt in the '+label(r.ym)+' report':'✕ <b>'+esc(pub(r.ansName||'The treasurer',r.ansRole,r.ansBy))+'</b> said your receipt is not for the '+label(r.ym)+' report')+(r.ansNote?': “'+esc(r.ansNote)+'”':'')+'</span><button class="btn small" data-rview="'+r.id+'">See</button></div>'));
+    Object.keys(db).forEach(k=>{const ck=db[k].checks||{};Object.keys(ck).forEach(id=>{const c=ck[id];if(c.s==='q'&&c.by===me.uid&&c.reply&&seen['a:'+k+id]!==c.rat)items.push('<div class="ti"><span>↩ <b>'+esc(pub(c.rname||'The treasurer',c.rrole,c.rby))+'</b> answered your question in '+label(k)+': “'+esc(c.reply)+'”</span><button class="btn small" data-open="'+k+'" data-focus="'+id+'" data-seen="a:'+k+id+'" data-seenv="'+c.rat+'">See</button></div>');});});
+  }
+  el.innerHTML=items.length?'<div class="todo"><h4>Your to-do list <span class="badge">'+items.length+'</span></h4>'+items.join('')+'</div>':'';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seen]');if(b){seenSet(b.dataset.seen,+b.dataset.seenv);setTimeout(renderTodo,50);}},true);
+async function setAudit(k,on){
+  try{await setDoc(doc(fs,'months',k),{audit:on?{by:me.uid,name:myName(),role:me.role,at:Date.now()}:deleteField()},{merge:true});setStatus(on?'Marked as audited':'Audit mark removed');
+    logHistory(k,[{k:'audit',t:'note',l:on?'Marked the month as audited':'Removed the audit mark'}],true).catch(()=>{});
+    logAct('audit',on?'Marked '+label(k)+' as audited':'Removed the audit mark from '+label(k),k,{money:moneyOf(k)});}
+  catch(e){alert('Could not change the audit mark: '+authMsg(e));}
+}
+function saveMonths(keys,force){
+  if(!canEdit())return;
+  setStatus(navigator.onLine?'Saving…':'Saved on this phone. It will upload when you are online.');
+  Promise.all(keys.map(k=>saveMonth(k,force))).then(()=>{setStatus('Saved');renderAuditBar();},e=>setStatus('Not saved! '+authMsg(e)));
+  keys.forEach(k=>queueAuto(k));
+}
+function saveSettings(){if(!canManage())return;setDoc(doc(fs,'settings','main'),clean(settings)).catch(e=>setStatus('Settings not saved: '+authMsg(e)));}
+
+
+/* ---------------- vault (files are kept in the database in pieces) ---------------- */
+const PART=900000;
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
+function unb64(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function vaultPut(id,meta,u8){
+  const s=b64(u8),n=Math.max(1,Math.ceil(s.length/PART)),old=(vaultCache[id]&&vaultCache[id].parts)||0;
+  for(let i=0;i<n;i++)await setDoc(doc(fs,'vault',id,'parts',String(i)),{d:s.slice(i*PART,(i+1)*PART)});
+  await setDoc(doc(fs,'vault',id),Object.assign({},meta,{parts:n,size:u8.length,at:Date.now(),by:myName()}));
+  for(let i=n;i<old;i++)await deleteDoc(doc(fs,'vault',id,'parts',String(i)));
+}
+async function vaultGet(id){
+  const m=vaultCache[id];const ps=[];
+  for(let i=0;i<m.parts;i++)ps.push(getDoc(doc(fs,'vault',id,'parts',String(i))));
+  return unb64((await Promise.all(ps)).map(p=>p.exists()?p.data().d:'').join(''));
+}
+function vaultUpload(name,type,u8,ym){return vaultPut('up-'+ym+'-'+uid(),{ym,name,type,kind:'upload'},u8);}
+/* every report made in the system is copied into the vault automatically */
+const autoT={};
+function queueAuto(k,now){if(!canEdit()||!db[k])return;clearTimeout(autoT[k]);autoT[k]=setTimeout(()=>{delete autoT[k];autoSave(k);},now?0:8000);}
+function flushAuto(){Object.keys(autoT).forEach(k=>{clearTimeout(autoT[k]);delete autoT[k];autoSave(k);});}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAuto();});
+async function autoSave(k){
+  const d=db[k];if(!d)return;
+  try{
+    const bytes=buildDocx(d,settings),sum=crc32(bytes);
+    const id='auto-'+k,cur=vaultCache[id];
+    if(cur&&cur.crc===sum&&cur.name===fname(d))return;
+    await vaultPut(id,{ym:k,name:fname(d),type:'docx',kind:'auto',crc:sum},bytes);
+  }catch(e){console.warn('vault auto-save',e);}
+}
+function ymFromName(n){
+  const t=n.toUpperCase();let y=(t.match(/(20\d\d)/)||[])[1];
+  const mi=MONTHS.findIndex(M=>new RegExp('(^|[^A-Z])'+M.slice(0,3)+'([A-Z]*)').test(t));
+  if(y&&mi>=0)return y+'-'+String(mi+1).padStart(2,'0');
+  const a=t.match(/(20\d\d)[-_. ](\d{1,2})(?!\d)/);if(a&&+a[2]>=1&&+a[2]<=12)return a[1]+'-'+a[2].padStart(2,'0');
+  return null;
+}
+const sizeTxt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function renderVault(){
+  let h='<h3 style="margin:0 0 4px">Vault</h3><div class="muted" style="margin-bottom:12px">Every month’s report is kept here. Reports made in the system are copied here automatically'+(isAdmin()?'. You can also upload old Word (.docx) and PDF reports.':'.')+'</div>';
+  if(isAdmin()){
+    h+='<div class="drop" id="vDrop"><strong>Upload past reports</strong> (.docx or .pdf, up to 15 MB each)<br><input type="file" id="vFile" accept=".docx,.pdf" multiple style="margin-top:8px;max-width:100%">'+
+      '<div class="muted" style="margin-top:8px">Word reports are also read into the system, so their months and balances appear. A file with no month in its name or inside goes under: '+
+      '<select id="vMonth" class="txt" style="width:auto;display:inline-block">'+MONTHS.map((n,i)=>'<option value="'+i+'"'+(i===report.m?' selected':'')+'>'+titleCase(n)+'</option>').join('')+'</select> '+
+      '<input id="vYear" type="number" class="txt" style="width:90px;display:inline-block" value="'+report.y+'"></div></div><div id="vMsg"></div>'+
+      '<div class="row-actions" style="margin-bottom:8px"><button class="btn small" id="vAll">Copy every month in the system into the vault</button></div>';
+  }
+  h+='<div id="vList"></div>';
+  $('#vaultBody').innerHTML=h;
+  renderVaultList();
+  if(isAdmin()){
+    $('#vFile').onchange=async e=>{const files=[...e.target.files];e.target.value='';await uploadFiles(files);};
+    const dz=$('#vDrop');
+    ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+    ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+    dz.addEventListener('drop',e=>uploadFiles([...e.dataTransfer.files]));
+    $('#vAll').onclick=async()=>{const ks=Object.keys(db);$('#vMsg').innerHTML='<div class="muted">Copying '+ks.length+' months…</div>';for(const k of ks)await autoSave(k);$('#vMsg').innerHTML='<div class="okmsg">All '+ks.length+' months are in the vault.</div>';};
+  }
+}
+async function uploadFiles(files){
+  const out=[];const fallback=$('#vYear').value+'-'+String(+$('#vMonth').value+1).padStart(2,'0');
+  $('#vMsg').innerHTML='<div class="muted">Uploading…</div>';
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(ext!=='docx'&&ext!=='pdf'){out.push(esc(f.name)+': only .docx and .pdf files');continue;}
+    if(f.size>15*1048576){out.push(esc(f.name)+': bigger than 15 MB');continue;}
+    try{
+      const u8=new Uint8Array(await f.arrayBuffer());let ym=null,note='';
+      if(ext==='docx'){
+        try{const r=await importDocxBytes(f.name,u8);ym=r.k;note=r.skipped?' (month data kept as it was)':' and read into '+label(ym)+(r.warn?' <span style="color:var(--warn)">(its own totals do not add up; check it)</span>':'');}
+        catch(e){note=', but the report inside could not be read ('+esc(e.message)+')';}
+      }
+      if(!ym)ym=ymFromName(f.name)||fallback;
+      await vaultUpload(f.name,ext,u8,ym);
+      out.push('<b>'+esc(f.name)+'</b> → stored under '+label(ym)+note);
+    }catch(e){out.push(esc(f.name)+': '+esc(authMsg(e)));}
+  }
+  $('#vMsg').innerHTML='<div class="okmsg"><ul style="margin:0;padding-left:18px">'+out.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+  refreshCurrent();
+}
+function renderVaultList(){
+  const el=$('#vList');if(!el)return;
+  const items=Object.values(vaultCache).filter(x=>x.ym);
+  if(!items.length){el.innerHTML='<div class="empty">Nothing in the vault yet.</div>';return;}
+  const groups={};items.forEach(x=>(groups[x.ym]=groups[x.ym]||[]).push(x));
+  el.innerHTML=Object.keys(groups).sort().reverse().map(ym=>'<div class="vmonth"><h4>'+label(ym)+'</h4>'+
+    groups[ym].sort((a,b)=>(a.kind==='auto'?-1:b.kind==='auto'?1:b.at-a.at)).map(x=>'<div class="vfile"><span class="vtag '+(x.kind==='auto'?'auto':esc(x.type))+'">'+(x.kind==='auto'?'made in system':esc((x.type||'').toUpperCase()))+'</span>'+
+      '<span class="nm">'+esc(x.name)+'</span><span class="muted">'+(x.kind==='auto'?'updated ':'uploaded by '+esc(x.by||'?')+', ')+whenTxt(x.at)+' · '+sizeTxt(x.size||0)+'</span>'+
+      '<button class="btn small" data-vget="'+esc(x.id)+'">Download</button>'+(db[ym]?'<button class="btn small" data-vopen="'+esc(ym)+'">Open month</button>':'')+
+      (isAdmin()?'<button class="btn ghost small" data-vdel="'+esc(x.id)+'">Delete</button>':'')+'</div>').join('')+'</div>').join('');
+}
+$('#vaultBody').addEventListener('click',async e=>{
+  const g=e.target.closest('[data-vget]'),o=e.target.closest('[data-vopen]'),d=e.target.closest('[data-vdel]');
+  if(g){const x=vaultCache[g.dataset.vget];g.disabled=true;g.textContent='Downloading…';
+    try{const u8=await vaultGet(x.id);download(x.name,new Blob([u8],{type:x.type==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));}
+    catch(err){alert('Could not download: '+authMsg(err));}
+    g.disabled=false;g.textContent='Download';}
+  if(o){const [y,m]=o.dataset.vopen.split('-').map(Number);$('#dlgVault').close();setView('reports');clearTimeout(saveTimer);save();openMonth(y,m-1);}
+  if(d){const x=vaultCache[d.dataset.vdel];
+    if(!confirm('Delete “'+x.name+'” ('+label(x.ym)+') from the vault?\n\nThis cannot be undone.'+(x.kind==='auto'?' (The month itself stays in the system; its copy is made again the next time it is edited.)':'')))return;
+    try{for(let i=0;i<(x.parts||1);i++)await deleteDoc(doc(fs,'vault',x.id,'parts',String(i)));await deleteDoc(doc(fs,'vault',x.id));}catch(err){alert('Could not delete: '+authMsg(err));}}
+});
+$('#btnVault').addEventListener('click',()=>{renderVault();$('#dlgVault').showModal();});
+$('#vaultClose').addEventListener('click',()=>$('#dlgVault').close());
+
+/* ---------------- people & logins (admin) ---------------- */
+let people={};
+/* passwords the admin set are kept in "secrets", which only the admin can read */
+const secrets={};const revealed=new Set();let secretsUnsub=null;
+function pwCell(p){
+  if(!me||p.uid===me.uid)return '';
+  const x=secrets[p.uid],nw=' <button class="pwbtn" data-pwnew="'+p.uid+'">Set new password</button>';
+  if(!x)return '<div class="pwline">Password not saved <button class="pwbtn" data-pwsave="'+p.uid+'">Save it</button>'+nw+'</div>';
+  if(p.pwChangedAt&&p.pwChangedAt>x.setAt)return '<div class="pwline">Password changed by them, '+whenTxt(p.pwChangedAt)+' <button class="pwbtn" data-pwsave="'+p.uid+'">Save the new one</button>'+nw+'</div>';
+  const on=revealed.has(p.uid);
+  return '<div class="pwline">Password: <span class="pwv">'+(on?esc(x.pw):'••••••••')+'</span> <button class="pwbtn" data-pwshow="'+p.uid+'">'+(on?'Hide':'Show')+'</button>'+nw+'</div>';
+}
+/* the admin gives someone a new password. Without a paid Firebase plan the site can only do this
+   by signing in as that person with their current password, so it uses the saved one (or asks for it). */
+async function setNewPassword(p){
+  const who=p.name||loginName(p),x=secrets[p.uid];
+  let cur=x&&!(p.pwChangedAt&&p.pwChangedAt>x.setAt)?x.pw:'';
+  if(!cur){cur=prompt('To change '+who+'’s password, first type the password they use now.\n(If nobody knows it, tap Cancel to see what to do.)');
+    if(!cur){alert(lostPwHelp(p));return;}}
+  const sec=initializeApp(CFG,'set-'+Date.now());if(LOCAL)connectAuthEmulator(getAuth(sec),"http://127.0.0.1:9099",{disableWarnings:true});
+  try{const sa=getAuth(sec);const c=await signInWithEmailAndPassword(sa,p.email,cur);
+    const nw=prompt('New password for '+who+' (login: '+loginName(p)+')\nAt least 6 characters.');
+    if(nw==null||nw.length<6){await signOut(sa);if(nw!=null)alert('The new password needs at least 6 characters. Nothing was changed.');return;}
+    await updatePassword(c.user,nw);await signOut(sa);
+    await setDoc(doc(fs,'secrets',p.uid),{pw:nw,setAt:Date.now(),setBy:me.name||''});
+    revealed.add(p.uid);refreshPeopleViews();setStatus('New password set for '+who);logAct('password','Set a new password for '+who);
+    alert('Done. '+who+' now signs in with:\n\nUsername: '+loginName(p)+'\nPassword: '+nw+'\n\nTell them their new password.');}
+  catch(err){const c=err.code||'';
+    if(/invalid-credential|wrong-password/.test(c)){if(x&&cur===x.pw)alert('The saved password no longer works, so '+who+' must have changed it.\n\n'+lostPwHelp(p));else alert('That is not '+who+'’s current password. Nothing was changed.\n\n'+lostPwHelp(p));}
+    else if(/user-not-found/.test(c))alert('The login for '+who+' no longer exists in Firebase. Tap “Remove” next to their name, then add them again with the same username.');
+    else alert(authMsg(err));}
+  finally{deleteApp(sec).catch(()=>{});}
+}
+function lostPwHelp(p){return 'If nobody knows '+(p.name||loginName(p))+'’s current password:\n'+
+  '1. Open console.firebase.google.com → Monthly Church Report → Authentication → Users.\n'+
+  '2. Delete the user '+p.email+'.\n'+
+  '3. Here in People & logins, tap “Remove” next to their name.\n'+
+  '4. Add them again with the same username ('+loginName(p)+') and a new password.\n'+
+  'Their reports and audit marks are not affected.';}
+async function removePerson(p){
+  const who=p.name||loginName(p);
+  if(!confirm('Remove '+who+' ('+loginName(p)+') from the people list?\n\nThey will no longer be able to open the reports. Reports they made or audited stay as they are.'))return;
+  try{await deleteDoc(doc(fs,'secrets',p.uid)).catch(()=>{});await deleteDoc(doc(fs,'users',p.uid));revealed.delete(p.uid);logAct('people','Removed '+who+' from the people list');
+    setStatus(who+' removed');}
+  catch(err){alert(authMsg(err));}
+}
+function refreshPeopleViews(){if($('#dlgPeople').open){const typing=[...document.querySelectorAll('#paName,#paEmail,#paPass')].some(i=>i.value);if(typing)renderPeopleList();else renderPeople();}if(!$('#adminView').hidden)renderDash();}
+document.addEventListener('click',async e=>{
+  const nwb=e.target.closest('[data-pwnew]');if(nwb){const p=people[nwb.dataset.pwnew];if(p)setNewPassword(p);return;}
+  const rmb=e.target.closest('[data-prm]');if(rmb){const p=people[rmb.dataset.prm];if(p)removePerson(p);return;}
+  const sh=e.target.closest('[data-pwshow]'),sv=e.target.closest('[data-pwsave]');
+  if(sh){const u=sh.dataset.pwshow;revealed.has(u)?revealed.delete(u):revealed.add(u);refreshPeopleViews();}
+  if(sv){const p=people[sv.dataset.pwsave];if(!p)return;
+    const pw=prompt('Type the password that '+(p.name||loginName(p))+' uses now.\nIt is checked before it is saved.');if(!pw)return;
+    const sec=initializeApp(CFG,'chk-'+Date.now());if(LOCAL)connectAuthEmulator(getAuth(sec),"http://127.0.0.1:9099",{disableWarnings:true});
+    try{const sa=getAuth(sec);await signInWithEmailAndPassword(sa,p.email,pw);await signOut(sa);
+      await setDoc(doc(fs,'secrets',p.uid),{pw,setAt:Date.now(),setBy:me.name||''});revealed.add(p.uid);refreshPeopleViews();setStatus('Password saved for '+(p.name||loginName(p)));}
+    catch(err){alert(/invalid-credential|wrong-password/.test(err.code||'')?'That is not the password for '+loginName(p)+'. Nothing was saved.':authMsg(err));}
+    finally{deleteApp(sec).catch(()=>{});}}
+});
+const loginName=p=>p.username||shownLogin(p.email);
+const realEmail=e=>!!e&&!e.endsWith('@'+USER_DOMAIN);
+function watchPeople(){
+  if(!secretsUnsub)secretsUnsub=onSnapshot(collection(fs,'secrets'),snap=>{snap.docChanges().forEach(ch=>{if(ch.type==='removed')delete secrets[ch.doc.id];else secrets[ch.doc.id]=ch.doc.data();});refreshPeopleViews();},()=>{});
+  if(peopleUnsub)return;
+  peopleUnsub=onSnapshot(collection(fs,'users'),snap=>{
+    snap.docChanges().forEach(ch=>{if(ch.type==='removed')delete people[ch.doc.id];else people[ch.doc.id]=Object.assign({uid:ch.doc.id},ch.doc.data());});
+    Object.values(people).forEach(p=>{if(p.role==='admin'){ADMIN_UIDS.add(p.uid);adminNamesOf(p).forEach(n=>ADMIN_NAMES.add(n));}});
+    if($('#dlgPeople').open){const typing=[...document.querySelectorAll('#paName,#paEmail,#paPass')].some(i=>i.value);if(typing)renderPeopleList();else renderPeople();}
+    if(!$('#adminView').hidden)renderDash();
+  },e=>{$('#peopleBody').innerHTML='<div class="warn">'+esc(authMsg(e))+'</div>';});
+}
+function peopleRows(list){return list.map(p=>{const self=p.uid===me.uid;return '<div class="puser"><div><b>'+esc(p.name||'')+'</b><div class="em">Login: <b>'+esc(loginName(p))+'</b></div>'+pwCell(p)+'</div>'+
+    '<select class="txt" data-prole="'+p.uid+'"'+(self?' disabled':'')+'>'+Object.keys(ROLES).map(r=>'<option value="'+r+'"'+(p.role===r?' selected':'')+'>'+ROLES[r]+'</option>').join('')+'</select>'+
+    '<label class="chk" style="margin:0"><input type="checkbox" data-pact="'+p.uid+'"'+(p.active!==false?' checked':'')+(self?' disabled':'')+'> Can sign in</label>'+
+    '<div class="pbtns">'+(realEmail(p.email)?'<button class="btn small" data-preset="'+esc(p.email)+'">Send password reset</button>':'')+(self?'':'<button class="btn small danger" data-prm="'+p.uid+'">Remove</button>')+'</div></div>';}).join('');}
+function renderPeopleList(){const el=$('#pList');if(el)el.innerHTML=peopleRows(Object.values(people).sort((a,b)=>(a.name||'').localeCompare(b.name||'')));renderSuggest();}
+/* church members from the report's signers who do not have a login yet */
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'');
+function suggestions(){
+  const have=new Set(Object.values(people).map(p=>norm(p.name)));
+  const list=[...(settings.prepared||[]).map(p=>({name:p.name,role:'treasurer'})),...(settings.audited||[]).map(p=>({name:p.name,role:'auditor'}))];
+  return list.filter(p=>p.name&&!have.has(norm(p.name)));
+}
+function userFromName(n){const w=String(n).toLowerCase().replace(/[^a-z\s.]/g,' ').split(/[\s.]+/).filter(x=>x&&!['sis','bro','sister','brother','ptr','pastor'].includes(x));return w[0]||'user';}
+function renderSuggest(){
+  const el=$('#pSuggest');if(!el)return;const s=suggestions();
+  el.innerHTML=s.length?'<div class="muted" style="margin:4px 0 6px">Church members without a login yet. Tap one to fill in the form, then type their password:</div><div class="row-actions" style="margin-top:0">'+
+    s.map(p=>'<button class="btn small" data-sug="'+esc(p.name)+'" data-role="'+p.role+'">+ '+esc(p.name)+' · '+ROLES[p.role]+'</button>').join('')+'</div>':'';
+}
+function renderPeople(){
+  const list=Object.values(people).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  let h='<h3 style="margin:0 0 4px">People &amp; logins</h3><div class="muted" style="margin-bottom:10px">Everyone uses the same sign-in page; the system opens the right screen for their role. <b>Treasurer</b>: makes and edits the reports. <b>Auditor</b>: views, downloads and marks a month as audited (cannot edit). <b>Admin</b>: everything, plus the dashboard, vault uploads and this list.</div>';
+  h+='<div id="pList">'+peopleRows(list)+'</div>';
+  h+='<h4>Add a person</h4><div id="pSuggest"></div><div class="padd"><input class="txt" id="paName" placeholder="Name, e.g. Sis Marilyn Escoto"><input class="txt" id="paEmail" autocapitalize="none" autocomplete="off" placeholder="Username (e.g. marilyn) or email"><input class="txt" id="paPass" autocomplete="new-password" placeholder="Password (6+ characters)"><select class="txt" id="paRole"><option value="treasurer">Treasurer</option><option value="auditor" selected>Auditor</option><option value="admin">Admin</option></select></div>'+
+    '<div class="row-actions"><button class="btn primary small" id="paGo">Create login</button><span class="muted" id="paMsg"></span></div>'+
+    '<div class="muted" style="margin-top:8px">Passwords you set here can be seen again with “Show” (only the admin can). If someone changes their own password, it shows “changed by them” and their new password stays private. Tell each person their username and password. They can change the password later under ☰ More → Change my password. A username login cannot get a reset email, so if someone forgets, untick “Can sign in” and make them a new login (for example marilyn2). To remove someone, untick “Can sign in”.</div>';
+  $('#peopleBody').innerHTML=h;
+  $('#paGo').onclick=addPerson;
+  renderSuggest();
+}
+async function addPerson(){
+  const name=$('#paName').value.trim(),raw=$('#paEmail').value.trim(),pw=$('#paPass').value,role=$('#paRole').value,msg=$('#paMsg');
+  if(!name||!raw||pw.length<6){msg.textContent='Fill in name, username and a password of 6 or more characters.';return;}
+  const em=toEmail(raw);
+  $('#paGo').disabled=true;msg.textContent='Creating…';
+  const sec=initializeApp(CFG,'add-'+Date.now());if(LOCAL)connectAuthEmulator(getAuth(sec),"http://127.0.0.1:9099",{disableWarnings:true});
+  try{
+    const sa=getAuth(sec);const cred=await createUserWithEmailAndPassword(sa,em,pw);await signOut(sa);
+    await setDoc(doc(fs,'users',cred.user.uid),{name,email:em,username:raw.includes('@')?'':shownLogin(em),role,active:true,createdAt:Date.now()});
+    await setDoc(doc(fs,'secrets',cred.user.uid),{pw,setAt:Date.now(),setBy:me.name||''});
+    logAct('people','Added '+name+' as '+(ROLES[role]||role)+' (login: '+shownLogin(em)+')');
+    msg.textContent='Created. '+name+' signs in with “'+shownLogin(em)+'” and the password you typed.';$('#paName').value=$('#paEmail').value=$('#paPass').value='';
+  }catch(e){msg.textContent=/email-already-in-use/.test(e.code||'')?'That username is already taken. If this is someone you removed, also delete their old login in the Firebase console (Authentication → Users) first, or choose another username, e.g. '+shownLogin(em)+'2.':authMsg(e);}
+  finally{$('#paGo').disabled=false;deleteApp(sec).catch(()=>{});}
+}
+$('#peopleBody').addEventListener('change',async e=>{const t=e.target;
+  try{
+    if(t.dataset.prole){await setDoc(doc(fs,'users',t.dataset.prole),{role:t.value},{merge:true});const p=people[t.dataset.prole];logAct('people','Made '+((p&&p.name)||'someone')+' '+(ROLES[t.value]||t.value));}
+    if(t.dataset.pact){await setDoc(doc(fs,'users',t.dataset.pact),{active:t.checked},{merge:true});const p=people[t.dataset.pact];logAct('people',(t.checked?'Turned on':'Turned off')+' the login of '+((p&&p.name)||'someone'));}
+  }catch(err){alert('Could not change: '+authMsg(err));}
+});
+$('#peopleBody').addEventListener('click',async e=>{
+  const s=e.target.closest('[data-sug]');
+  if(s){$('#paName').value=s.dataset.sug;$('#paEmail').value=userFromName(s.dataset.sug);$('#paRole').value=s.dataset.role;$('#paPass').value='';$('#paPass').focus();$('#paMsg').textContent='Now type a password for '+s.dataset.sug+' and tap Create login.';return;}
+  const b=e.target.closest('[data-preset]');if(!b)return;
+  try{await sendPasswordResetEmail(auth,b.dataset.preset);b.textContent='Reset email sent';}catch(err){alert(authMsg(err));}});
+$('#btnPeople').addEventListener('click',()=>{watchPeople();renderPeople();$('#dlgPeople').showModal();});
+$('#peopleClose').addEventListener('click',()=>$('#dlgPeople').close());
+
+/* ---------------- change my password (everyone) ---------------- */
+$('#btnPw').addEventListener('click',()=>{
+  $('#pwBody').innerHTML='<h3 style="margin:0 0 4px">Change my password</h3><div class="muted" style="margin-bottom:12px">Signed in as <b>'+esc(shownLogin(me.email))+'</b></div>'+
+    '<div class="field"><label>Current password</label><input class="txt" id="pwOld" type="password" autocomplete="current-password"></div>'+
+    '<div class="field"><label>New password (6 or more characters)</label><input class="txt" id="pwNew" type="password" autocomplete="new-password"></div>'+
+    '<div class="field"><label>Type the new password again</label><input class="txt" id="pwNew2" type="password" autocomplete="new-password"></div><div id="pwMsg" class="muted"></div>';
+  $('#dlgPw').showModal();
+});
+$('#pwCancel').addEventListener('click',()=>$('#dlgPw').close());
+$('#pwSave').addEventListener('click',async()=>{
+  const o=$('#pwOld').value,n=$('#pwNew').value,n2=$('#pwNew2').value,m=$('#pwMsg');
+  if(n.length<6){m.textContent='The new password needs 6 or more characters.';return;}
+  if(n!==n2){m.textContent='The two new passwords are not the same.';return;}
+  m.textContent='Saving…';
+  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,o));await updatePassword(auth.currentUser,n);logAct('password','Changed their own password');setDoc(doc(fs,'users',me.uid),{pwChangedAt:Date.now()},{merge:true}).catch(()=>{});m.textContent='';$('#dlgPw').close();setStatus('Password changed');}
+  catch(e){m.textContent=/invalid-credential|wrong-password/.test(e.code||'')?'The current password is wrong.':authMsg(e);}
+});
+
+/* ---------------- admin dashboard ---------------- */
+function setView(v){
+  const dash=v==='dash'&&isAdmin();
+  document.body.classList.toggle('dash',dash);$('#adminView').hidden=!dash;
+  document.querySelectorAll('#viewSwitch button').forEach(b=>b.classList.toggle('on',b.dataset.view===(dash?'dash':'reports')));
+  if(dash)renderDash();else if(report){renderPreview();showActivePage(false);}
+  window.scrollTo(0,0);
+}
+window.setView=setView;
+$('#viewSwitch').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view);});
+const auditState=d=>!d.audit?['wait','Not audited']:(d.updatedAt&&d.updatedAt>d.audit.at+2000?['chg','Changed after audit']:['ok','Audited']);
+const closeOf=(d,k)=>{const s=(d.sections||[]).find(x=>x.key===k);return s&&s.include!==false?calc(s).closing:null;};
+const stat=(k,v,s)=>'<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';
+function renderDash(){
+  const el=$('#adminView');if(!el||!isAdmin())return;
+  const ks=Object.keys(db).sort().reverse(),latest=ks[0],L0=latest&&db[latest];
+  const waiting=ks.filter(k=>auditState(db[k])[0]!=='ok');
+  const ppl=Object.values(people),act=ppl.filter(p=>p.active!==false);
+  const cnt=r=>act.filter(p=>p.role===r).length;
+  const files=Object.values(vaultCache).filter(x=>x.ym).sort((a,b)=>b.at-a.at);
+  const money=v=>v==null?'—':'₱'+fmt(v);
+  let h='<div class="dash-head"><div><h2>Admin dashboard</h2><div class="muted">Hello, '+esc(me.name||'')+'. Here is everything at a glance.</div></div>'+
+    '<div class="row-actions" style="margin:0"><button class="btn primary" data-dact="reports">Open reports</button><button class="btn" data-dact="people">People &amp; logins</button><button class="btn" data-dact="vault">Vault</button></div></div>';
+  h+='<div class="stats">'+
+    stat('Cash on hand · Main',L0?money(closeOf(L0,'general')):'—',L0?'end of '+label(latest):'No reports yet')+
+    stat('Cash on hand · Youth',L0?money(closeOf(L0,'youth')):'—',L0?'end of '+label(latest):'')+
+    stat('Waiting for audit',waiting.length,waiting.length?waiting.slice(0,3).map(label).join(', ')+(waiting.length>3?'…':''):'All months are audited')+
+    stat('Reports saved',ks.length,ks.length?label(ks[ks.length-1])+' to '+label(latest):'')+
+    stat('Vault files',files.length,files.length?'latest: '+esc(files[0].name):'Nothing uploaded yet')+
+    stat('People with a login',act.length,cnt('treasurer')+' treasurer · '+cnt('auditor')+' auditor'+(cnt('auditor')===1?'':'s')+' · '+cnt('admin')+' admin')+'</div>';
+  h+='<div class="dash-grid"><div class="card"><h3>Monthly reports <span class="count">newest first</span></h3>';
+  if(ks.length){
+    h+='<table class="mtable"><thead><tr><th>Month</th><th style="text-align:right">Main</th><th style="text-align:right">Youth</th><th>Last edited</th><th>Audit</th><th></th></tr></thead><tbody>'+
+      ks.map(k=>{const d=db[k],a=auditState(d);return '<tr><td data-l="Month"><b>'+label(k)+'</b></td><td class="n" data-l="Main cash on hand">'+money(closeOf(d,'general'))+'</td><td class="n" data-l="Youth cash on hand">'+money(closeOf(d,'youth'))+'</td>'+
+        '<td data-l="Last edited">'+(d.updatedBy?esc(pub(d.updatedBy,d.updatedRole,d.updatedUid))+'<div class="muted">'+whenTxt(d.updatedAt)+'</div>':'<span class="muted">—</span>')+'</td>'+
+        '<td data-l="Audit"><span class="pill '+a[0]+'">'+a[1]+'</span>'+(d.audit?'<div class="muted">'+esc(pub(d.audit.name,d.audit.role,d.audit.by))+'</div>':'')+'</td>'+
+        '<td class="act"><button class="btn small" data-dopen="'+k+'">Open</button> <button class="btn small" data-ddoc="'+k+'">Word</button></td></tr>';}).join('')+'</tbody></table>';
+  }else h+='<div class="empty">No monthly reports yet. Tap “Open reports” to start one, or upload old reports in the Vault.</div>';
+  h+='</div><div><div class="card"><h3>People</h3>'+(ppl.length?ppl.sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(p=>'<div class="dperson"><div><b>'+esc(p.name||'')+'</b><div class="muted">'+esc(loginName(p))+'</div>'+pwCell(p)+'</div><span class="role-pill'+(p.active===false?' off':'')+'">'+(p.active===false?'Off':esc(ROLES[p.role]||p.role))+'</span></div>').join(''):'<div class="empty">Loading…</div>');
+  const sug=suggestions();
+  if(sug.length)h+='<div class="warn" style="margin-top:10px">'+sug.length+' church member'+(sug.length===1?' has':'s have')+' no login yet: '+sug.map(p=>esc(p.name)).join(', ')+'.</div>';
+  h+='<div class="row-actions"><button class="btn small primary" data-dact="people">Manage people &amp; logins</button></div></div>';
+  h+='<div class="card"><h3>Activity log <span class="count">who did what · only you see this</span></h3>'+(actList.length?actList.slice(0,6).map(a=>actHtml(a,false)).join('').replace(/class="hent"/g,'class="hent" style="margin-bottom:8px"'):'<div class="empty">Nothing yet. Sign-ins, edits, audits, checks and receipts will show here.</div>')+
+    '<div class="row-actions"><button class="btn small" data-dact="activity">See the full log</button></div></div>';
+  h+='<div class="card"><h3>Vault <span class="count">latest</span></h3>'+(files.length?files.slice(0,5).map(x=>'<div class="dperson"><div><b>'+esc(x.name)+'</b><div class="muted">'+label(x.ym)+' · '+(x.kind==='auto'?'made in system':'uploaded')+'</div></div><span class="vtag '+(x.kind==='auto'?'auto':esc(x.type))+'">'+esc((x.type||'').toUpperCase())+'</span></div>').join(''):'<div class="empty">Nothing in the vault yet.</div>')+
+    '<div class="row-actions"><button class="btn small" data-dact="vault">Open vault</button></div></div></div></div>';
+  el.innerHTML=h;
+}
+$('#adminView').addEventListener('click',e=>{
+  const a=e.target.closest('[data-dact]'),o=e.target.closest('[data-dopen]'),w=e.target.closest('[data-ddoc]');
+  if(a){if(a.dataset.dact==='reports')setView('reports');else if(a.dataset.dact==='people')$('#btnPeople').click();else if(a.dataset.dact==='activity')openActivity();else $('#btnVault').click();}
+  if(o){const [y,m]=o.dataset.dopen.split('-').map(Number);setView('reports');clearTimeout(saveTimer);save();openMonth(y,m-1);}
+  if(w){const d=db[w.dataset.ddoc];download(fname(d),new Blob([buildDocx(d,settings)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));}
+});
+
+window.cloud={saveMonths,saveSettings,setAudit,queueAuto,vaultUpload,onOpen,openHistory};
+window.renderExMeta=renderExMeta;window.renderNews=renderNews;
+</script>
+
+</body>
+</html>

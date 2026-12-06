@@ -1,0 +1,6 @@
+# Firebase local files
+.firebase/
+*-debug.log
+firebase-export-*/
+node_modules/
+.claude/

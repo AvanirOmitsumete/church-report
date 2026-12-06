@@ -1,0 +1,22 @@
+{
+  "name": "Church Monthly Report",
+  "short_name": "Church Report",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef5fc",
+  "theme_color": "#2f80cf",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

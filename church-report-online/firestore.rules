@@ -1,0 +1,104 @@
+rules_version = '2';
+// Church monthly report: who may read and change what.
+//   admin     – everything: people, vault uploads/deletes, reports, audit
+//   treasurer – starts new monthly reports, edits them, keeps the settings
+//   auditor   – edits reports the treasurer started, ticks items, marks a month audited
+//   both      – upload receipts; every change to a month is written to its history
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function member() { return request.auth != null && exists(userDoc()) && get(userDoc()).data.active == true; }
+    function role() { return get(userDoc()).data.role; }
+    function isAdmin() { return member() && role() == 'admin'; }
+    function canEdit() { return member() && role() in ['admin', 'treasurer']; }
+    function canAudit() { return member() && role() in ['admin', 'auditor']; }
+    function isAutoId(id) { return id.matches('auto-[0-9]{4}-[0-9]{2}'); }
+
+    // one-time setup: the first account becomes admin
+    match /meta/setup {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.admin == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /meta/admins {
+      allow read: if member();
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid
+            && request.resource.data.role == 'admin'
+            && !exists(/databases/$(database)/documents/meta/setup)
+            && getAfter(/databases/$(database)/documents/meta/setup).data.admin == uid);
+      // an admin cannot lock themself out
+      allow update: if isAdmin()
+        && !(uid == request.auth.uid && (request.resource.data.role != 'admin' || request.resource.data.active != true))
+        // anyone may record that they changed their own password (the password itself is never stored)
+        || (request.auth != null && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pwChangedAt']));
+      allow delete: if isAdmin() && uid != request.auth.uid;
+    }
+
+    // activity log with real names: everyone writes their own lines, only the admin reads them
+    match /activity/{id} {
+      allow read: if isAdmin();
+      allow create: if member() && request.resource.data.uid == request.auth.uid;
+      allow update: if member() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    // passwords the admin set for people; only the admin can read or change them
+    match /secrets/{uid} {
+      allow read, write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if member();
+      allow write: if canEdit();
+    }
+
+    match /months/{ym} {
+      allow read: if member();
+      allow create: if canEdit();            // only the treasurer (or admin) starts a month
+      allow update: if member();             // treasurer and auditors both edit
+      allow delete: if isAdmin();
+      match /history/{h} {
+        allow read: if member();
+        allow create: if member() && request.resource.data.uid == request.auth.uid;
+        allow update: if (member() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+          || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']));
+        allow delete: if isAdmin();
+      }
+    }
+
+    // receipt photos and PDFs; an auditor's receipt waits for the treasurer to confirm it
+    match /receipts/{id} {
+      allow read: if member();
+      allow create: if member() && request.resource.data.by == request.auth.uid
+        && (canEdit() || request.resource.data.status == 'request');
+      allow update: if canEdit()
+        || (member() && resource.data.by == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['note', 'expId', 'expText', 'parts']));
+      allow delete: if isAdmin() || (member() && resource.data.by == request.auth.uid);
+      match /parts/{p} {
+        allow read: if member();
+        allow write: if isAdmin()
+          || (member() && get(/databases/$(database)/documents/receipts/$(id)).data.by == request.auth.uid);
+      }
+    }
+
+    match /vault/{id} {
+      allow read: if member();
+      allow create, update: if isAdmin()
+        || (member() && isAutoId(id) && request.resource.data.kind == 'auto');
+      allow delete: if isAdmin();
+      match /parts/{p} {
+        allow read: if member();
+        allow write: if isAdmin() || (member() && isAutoId(id));
+      }
+    }
+  }
+}
